@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# olives-retina-progression – configuration
+# Edit this file instead of the code. All paths are relative to the repo root.
+# ---------------------------------------------------------------------------
+seed: 42
+
+paths:
+  data: data            # demo mode writes to data/demo instead
+  results: results      # demo mode writes to results/demo instead
+
+zenodo:
+  record_id: "7105232"                    # OLIVES dataset (CC BY 4.0)
+  labels_file: OLIVES_Dataset_Labels.zip  # ~6 MB  – clinical labels
+  images_file: OLIVES.zip                 # ~34 GB – OCT + fundus images
+
+labels:
+  # Leave these as null to auto-detect. If auto-detection fails, run
+  #   python run_pipeline.py --inspect
+  # and copy the exact column names here.
+  table_file: null        # e.g. "Clinical_Data_Images.xlsx" (searched recursively)
+  biomarker_file: null    # e.g. "Biomarker_Clinical_Data_Images.csv"
+  path_column: null       # e.g. "Path (Trial/Arm/Folder/Visit/Eye/Image Name)"
+  patient_column: null    # e.g. "Patient_ID"
+  eye_column: null        # e.g. "Eye_ID"
+  bcva_column: null       # e.g. "BCVA"
+  cst_column: null        # e.g. "CST"
+  visit_column: null      # only needed if the visit is not encoded in the path
+
+images:
+  root: null              # set if you already unzipped OLIVES.zip somewhere
+  scans_per_visit: 3      # central OCT B-scans used per eye-visit (more = slower)
+  modality: oct           # oct | fundus
+
+embeddings:
+  backbone: resnet50      # resnet50 | dinov2_small | retfound_oct | timm:<model-name>
+  image_size: 224
+  batch_size: 32
+  device: auto            # auto picks mps (Mac) > cuda > cpu
+  num_workers: 0          # keep 0 on macOS/Windows
+
+analysis:
+  n_pcs: 5                # principal components of baseline features used in models
+  test_fraction: 0.25     # held-out PATIENTS for evaluation
+  k_range: [2, 3, 4, 5]   # candidate numbers of patient strata
+  bootstrap: 100          # resamples for cluster-stability (ARI)

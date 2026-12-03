@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "OLIVES retinal progression & stratification pipeline"
+message: "If you use this code, please cite it and the OLIVES dataset."
+authors:
+  - family-names: Tufail
+    given-names: Muhammad Aammar
+version: 1.0.0
+license: MIT
+references:
+  - type: dataset
+    title: "OLIVES Dataset: Ophthalmic Labels for Investigating Visual Eye Semantics"
+    authors:
+      - {family-names: Prabhushankar, given-names: Mohit}
+      - {family-names: Kokilepersaud, given-names: Kiran}
+      - {family-names: Logan, given-names: Yash-yee}
+      - {family-names: Trejo Corona, given-names: Stephanie}
+      - {family-names: AlRegib, given-names: Ghassan}
+      - {family-names: Wykoff, given-names: Charles}
+    doi: 10.5281/zenodo.7105232
+    year: 2022
+    license: CC-BY-4.0

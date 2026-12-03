@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLIVES Progression Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical walkthrough to present to an interview panel, calm and exact
+   IDEA an ophthalmology reading-room plate: scans on a dark viewer, annotated, with the case notes beside them
+   PICTURE the annotated OCT B-scan pair (fluid at baseline, resolved at visit 22), then one drawing per step
+   COLOUR deep-sea navy ground (fixed, like a scan viewer), light ink, sky = PRIME, pink = TREX-DME, yellow = annotations
+   TYPE Hanken Grotesk 300 large for titles, Hanken Grotesk 400/600 for text
+   LAYOUT title and key figures across the top, the scan pair full width beneath; steps as full-width bands with notes then figure */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#24476f;--ink:#e6eef7;--muted:#a9bfd4;--sky:#8fd3ff;--pink:#ff5c8a;--note:#ffd43b;--lav:#b197fc}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block;border-radius:6px}
+a{color:var(--sky)}
+h1,h2,h3{font-weight:300;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,56px)}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:14px}
+h3{font-size:22px;font-weight:600;letter-spacing:0;margin:26px 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--ink);max-width:62ch}
+.muted{color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+.prime{color:var(--sky)}.trex{color:var(--pink)}.hl{color:var(--note)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;font-size:15px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none;border-color:var(--sky)}
+.hero{display:grid;gap:22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:300;line-height:1.1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--muted)}
+figure{margin:18px 0 6px}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:90ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:16px 0}
+.facts div{background:var(--panel);padding:12px 14px;font-size:15.5px}
+.facts dt{font-weight:600;color:var(--note);font-size:14px;margin-bottom:4px}
+.facts dd{margin:0}
+.say{border-left:3px solid var(--note);padding:8px 0 8px 16px;margin:16px 0 0;font-size:17.5px;max-width:80ch}
+.say::before{content:"Say it like this: ";color:var(--note);font-weight:600}
+.step{display:flex;gap:14px;align-items:baseline;margin-bottom:6px}
+.num{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--note);color:var(--note);display:grid;place-items:center;font-weight:800;font-size:19px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--panel);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;font:14.5px/1.7 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre;margin:12px 0}
+.tree .c{color:var(--muted)}
+dl.gloss{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0}
+dl.gloss dt{font-weight:600;color:var(--sky)}
+dl.gloss dd{margin:0}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif}
+svg text.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:640px;height:auto}
+.bars{display:grid;gap:8px;margin:14px 0;max-width:760px}
+.bar{display:grid;grid-template-columns:13em minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:15.5px}
+.bar i{display:block;height:20px;border-radius:3px;background:var(--line)}
+.bar i.best{background:var(--note)}
+.bar b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.verdict ul{margin:6px 0 0;padding-left:20px}
+.verdict li{margin-bottom:8px}
+.talk td:first-child{white-space:nowrap;color:var(--note);font-variant-numeric:tabular-nums}
+.qa dt{font-weight:600;margin-top:14px}
+.qa dd{margin:4px 0 0;color:var(--ink);max-width:80ch}
+footer{padding:30px max(5vw,16px);border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media(max-width:900px){.cols,.verdict{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}th,td{padding:6px 5px}.bar{grid-template-columns:8.5em minmax(0,1fr) 3.4em;font-size:14px}dl.gloss{grid-template-columns:minmax(0,1fr)}dl.gloss dd{margin-bottom:8px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap hero">
+    <h1>Reading retinal progression from OCT:<br>an open, reproducible pipeline on 96 eyes</h1>
+    <p class="lead">Starting from a public dataset, this project turns raw OCT scans and clinical labels into image features, models how each eye's vision changes over about 16 visits, and tests whether baseline imaging predicts who improves. Visual acuity rises by <b class="hl">+0.16 letters per visit</b> on average, eyes differ widely around that, and in this cohort clinical biomarker labels predict the rate of change better than generic image features.</p>
+    <figure style="margin:0">
+      <img src="img/oct_annotated.png" alt="Two OCT B-scans of the same eye. Left, baseline: thickened retina with dark intraretinal cysts and a dome of subretinal fluid above the bright RPE band. Right, visit 22: normal foveal pit, visible layers, fluid gone." width="2031" height="1046">
+      <figcaption>One eye from the TREX-DME trial (eye 201_1, central B-scan 24 of 49). Left: diabetic macular oedema at baseline; the expert labels mark intraretinal fluid in 82% and subretinal fluid in 47% of this visit's B-scans. Right: 21 visits later the fluid has resolved, the retina is 334 µm thinner and the patient reads 10 more letters.</figcaption>
+    </figure>
+    <div class="figs">
+      <div><b>87</b><span>patients</span></div>
+      <div><b>96</b><span>eyes (9 patients with both)</span></div>
+      <div><b>1,594</b><span>eye-visits, 17 per eye (median)</span></div>
+      <div><b>78,185</b><span>labelled OCT B-scans</span></div>
+      <div><b>2</b><span>clinical trials: <span class="prime">PRIME</span>, <span class="trex">TREX-DME</span></span></div>
+      <div><b>16</b><span>expert biomarker labels</span></div>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+  <a href="#question">1 · Question</a><a href="#data">2 · Dataset</a><a href="#pipeline">3 · Pipeline</a><a href="#s-labels">4 · Steps</a><a href="#findings">5 · Findings</a><a href="#present">6 · How to present</a><a href="#limits">7 · Limits and next steps</a>
+</div></nav>
+
+<section class="band" id="question"><div class="wrap">
+  <h2>1 · The clinical question</h2>
+  <div class="cols">
+    <div>
+      <p>Diabetes damages the small vessels of the retina (<b>diabetic retinopathy, DR</b>). When fluid leaks into the macula, the central retina used for reading, it swells: <b>diabetic macular oedema, DME</b>. Patients are treated, and doctors follow them with two measurements at every visit: how well they read an eye chart, and an OCT scan of the retina.</p>
+      <p>The questions a clinical trial team asks, and that this project answers with open data:</p>
+      <ol>
+        <li><b>How fast does vision change</b> on average over follow-up?</li>
+        <li><b>How different are eyes</b> from each other in that rate?</li>
+        <li><b>Can the baseline scan predict</b> an eye's later rate of change?</li>
+        <li><b>Are there patient groups</b> (strata) that progress differently, which a trial could enrich for?</li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Terms you will use</h3>
+      <dl class="gloss">
+        <dt>OCT</dt><dd>Optical coherence tomography: infrared light builds a cross-section of the retina, like ultrasound with light.</dd>
+        <dt>B-scan</dt><dd>One cross-sectional OCT image (the pictures above).</dd>
+        <dt>Volume</dt><dd>A stack of about 49 parallel B-scans covering the macula at one visit.</dd>
+        <dt>BCVA</dt><dd>Best-corrected visual acuity in ETDRS letters read on a chart (0 to 100; higher is better; 5 letters = one chart line).</dd>
+        <dt>ΔBCVA</dt><dd>Change in BCVA from the eye's own first visit. The outcome we model.</dd>
+        <dt>CST</dt><dd>Central subfield thickness of the retina in µm, from OCT. Swelling raises it.</dd>
+        <dt>IRF / SRF</dt><dd>Intraretinal / subretinal fluid: the dark pockets in the baseline scan.</dd>
+        <dt>RPE, ILM</dt><dd>Retinal pigment epithelium (bright outer band) and inner limiting membrane (retinal surface).</dd>
+        <dt>OD / OS</dt><dd>Right eye / left eye.</dd>
+      </dl>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+  <h2>2 · Where it starts: the OLIVES dataset</h2>
+  <p class="lead">OLIVES (Prabhushankar et al., NeurIPS 2022 Datasets and Benchmarks) is one of very few open datasets that are <b>longitudinal</b>: the same eyes scanned and tested again and again over about two years. It is free under CC BY 4.0 on Zenodo, record 7105232.</p>
+  <div class="cols">
+    <div>
+      <h3>What you download</h3>
+<div class="tree">Zenodo record 7105232
+├── OLIVES_Dataset_Labels.zip        <span class="c">6 MB, labels only</span>
+│   ├── ml_centric_labels/
+│   │   ├── Clinical_Data_Images.xlsx    <span class="c">78,185 rows, one per B-scan</span>
+│   │   └── Biomarker_Clinical_Data_Images.csv
+│   │                                    <span class="c">9,408 rows = 96 eyes × 2 visits × 49 B-scans</span>
+│   └── full_labels/
+│       ├── OCT-DR.xlsx                  <span class="c">PRIME patients: age, sex, diabetes, HbA1c</span>
+│       └── OCT-DME.xlsx                 <span class="c">TREX-DME per-visit ETDRS, Snellen, thickness</span>
+└── OLIVES.zip                       <span class="c">31.6 GB, the images</span>
+    └── OLIVES/
+        ├── TREX_DME.zip                 <span class="c">19.5 GB  ┐ two zips inside the zip,</span>
+        └── Prime_FULL.zip               <span class="c">14.4 GB  ┘ 161,081 images in total</span></div>
+      <p class="small">The nested zips were the reason the first full run found "0 images"; the pipeline now reads inside them.</p>
+    </div>
+    <div>
+      <h3>The two trials</h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th></th><th class="n prime">PRIME</th><th class="n trex">TREX-DME</th><th class="n">All</th></tr></thead>
+        <tbody>
+          <tr><td data-l="">Disease focus</td><td class="n" data-l="PRIME">DR</td><td class="n" data-l="TREX-DME">DME</td><td class="n" data-l="All"></td></tr>
+          <tr><td data-l="">Patients</td><td class="n" data-l="PRIME">40</td><td class="n" data-l="TREX-DME">47</td><td class="n" data-l="All">87</td></tr>
+          <tr><td data-l="">Eyes</td><td class="n" data-l="PRIME">40</td><td class="n" data-l="TREX-DME">56</td><td class="n" data-l="All">96</td></tr>
+          <tr><td data-l="">Eye-visits</td><td class="n" data-l="PRIME">660</td><td class="n" data-l="TREX-DME">934</td><td class="n" data-l="All">1,594</td></tr>
+          <tr><td data-l="">Labelled B-scans</td><td class="n" data-l="PRIME">32,337</td><td class="n" data-l="TREX-DME">45,848</td><td class="n" data-l="All">78,185</td></tr>
+          <tr><td data-l="">Visits per eye, median</td><td class="n" data-l="PRIME">19</td><td class="n" data-l="TREX-DME">16</td><td class="n" data-l="All">17</td></tr>
+          <tr><td data-l="">Baseline BCVA, mean</td><td class="n" data-l="PRIME">83.3</td><td class="n" data-l="TREX-DME">67.9</td><td class="n" data-l="All">74.3</td></tr>
+          <tr><td data-l="">Baseline CST, mean µm</td><td class="n" data-l="PRIME">270</td><td class="n" data-l="TREX-DME">469</td><td class="n" data-l="All">386</td></tr>
+          <tr><td data-l="">Final ΔBCVA, median</td><td class="n" data-l="PRIME">+1</td><td class="n" data-l="TREX-DME">+10</td><td class="n" data-l="All">+5</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">PRIME demographics (OCT-DR.xlsx, 40 patients): mean age 50.8 years (25 to 72), 24 men and 16 women, 35 with type 2 diabetes, median 15 years since diagnosis, median baseline HbA1c 8.45%, two treatment arms of 20, all receiving injections. These sheets are not yet used by the models.</p>
+    </div>
+  </div>
+
+  <h3>How one file name carries the metadata</h3>
+  <p>Every B-scan's path encodes trial, arm, patient, visit, eye and slice (PRIME paths use weeks instead, e.g. <code>/Prime_FULL/01-001/W0/OS/27.png</code>). The pipeline parses all 78,185 paths (100% parsed) and joins them to BCVA and CST from the spreadsheet.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 1000 190" role="img" aria-label="The path /TREX DME/GILA/0201GOD/V1/OD/TREXJ_000024.tif split into trial, treatment arm, patient folder, visit, eye and B-scan number">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ffd43b"/></marker></defs>
+      <g font-size="26" fill="#e6eef7" font-family="ui-monospace,Menlo,monospace">
+        <text class="mono" x="20" y="60">/<tspan fill="#ff5c8a">TREX DME</tspan>/<tspan fill="#e6eef7">GILA</tspan>/<tspan fill="#8fd3ff">0201GOD</tspan>/<tspan fill="#ffd43b">V1</tspan>/<tspan fill="#b197fc">OD</tspan>/<tspan fill="#e6eef7">TREXJ_0000</tspan><tspan fill="#ffd43b">24</tspan>.tif</text>
+      </g>
+      <g stroke="#ffd43b" stroke-width="1.5" marker-end="url(#ar)" fill="none">
+        <line x1="98" y1="72" x2="98" y2="104"/><line x1="207" y1="72" x2="207" y2="104"/><line x1="309" y1="72" x2="309" y2="104"/>
+        <line x1="394" y1="72" x2="394" y2="104"/><line x1="441" y1="72" x2="441" y2="146"/><line x1="644" y1="72" x2="644" y2="104"/>
+      </g>
+      <g font-size="16" fill="#e6eef7" text-anchor="middle">
+        <text x="98" y="128">trial</text><text x="207" y="128">arm</text><text x="309" y="128">patient folder</text>
+        <text x="394" y="128">visit</text><text x="441" y="170">eye: OD = right, OS = left</text><text x="644" y="128">B-scan 24 of 49</text>
+      </g>
+      <g font-size="14" fill="#a9bfd4" text-anchor="middle">
+        <text x="98" y="148">TREX-DME</text><text x="644" y="148">centre of the volume</text>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>The label table, column by column</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Column</th><th>Meaning</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Column"><code>File_Path</code></td><td data-l="Meaning">Where the B-scan lives (parsed as above)</td><td data-l="Example"><code>/TREX DME/GILA/0234GOD/V1/OD/…027.tif</code></td></tr>
+      <tr><td data-l="Column"><code>Patient_ID</code></td><td data-l="Meaning">Person; both eyes share it, so data are split by patient</td><td data-l="Example">234</td></tr>
+      <tr><td data-l="Column"><code>Eye_ID</code></td><td data-l="Meaning">Eye within the dataset</td><td data-l="Example">12</td></tr>
+      <tr><td data-l="Column"><code>BCVA</code></td><td data-l="Meaning">Visual acuity at that visit, ETDRS letters</td><td data-l="Example">73</td></tr>
+      <tr><td data-l="Column"><code>CST</code></td><td data-l="Meaning">Central retinal thickness at that visit, µm</td><td data-l="Example">517</td></tr>
+      <tr><td data-l="Column">16 biomarkers</td><td data-l="Meaning">Expert yes/no per B-scan at first and last visit (fluid, DRIL, HRF, EZ disruption…)</td><td data-l="Example">IRF = 1, SRF = 0</td></tr>
+    </tbody>
+  </table></div>
+
+  <figure>
+    <img src="img/trajectories.png" alt="BCVA over visits for every eye, coloured by trial, and change from baseline with trial medians" width="2056" height="710" loading="lazy">
+    <figcaption>The raw material: 96 vision curves. TREX-DME eyes start worse (mean 67.9 letters) and gain most (median +10); PRIME eyes start near normal (83.3) and change little. Any model must separate this trial difference from the disease signal.</figcaption>
+  </figure>
+  <figure>
+    <img style="max-width:880px" src="img/biomarkers.png" alt="Bar chart of baseline biomarker prevalence by trial" width="1724" height="1030" loading="lazy">
+    <figcaption>The expert biomarker labels at baseline. Hyperreflective foci, fluid and diffuse thickening dominate in TREX-DME, as expected for macular oedema.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="pipeline"><div class="wrap">
+  <h2>3 · The pipeline at a glance</h2>
+  <p>Eight steps, each reading the previous step's files and writing its own, so any step can be re-run alone. Two notebooks run the same code with explanations.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Pipeline: download, labels, B-scan selection, embeddings, quality control, mixed models, stratification, report; data volume shrinks from 31.6 GB to 5 numbers per eye">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ffd43b"/></marker></defs>
+      <g fill="#0a2540" stroke="#24476f" stroke-width="1.5">
+        <rect x="20" y="40" width="200" height="74" rx="10"/><rect x="270" y="40" width="200" height="74" rx="10"/>
+        <rect x="520" y="40" width="200" height="74" rx="10"/><rect x="770" y="40" width="210" height="74" rx="10"/>
+        <rect x="770" y="196" width="210" height="74" rx="10"/><rect x="520" y="196" width="200" height="74" rx="10"/>
+        <rect x="270" y="196" width="200" height="74" rx="10"/><rect x="20" y="196" width="200" height="74" rx="10"/>
+      </g>
+      <g stroke="#ffd43b" stroke-width="2" marker-end="url(#a2)" fill="none">
+        <line x1="222" y1="77" x2="266" y2="77"/><line x1="472" y1="77" x2="516" y2="77"/><line x1="722" y1="77" x2="766" y2="77"/>
+        <path d="M875 116 L875 192"/><line x1="768" y1="233" x2="724" y2="233"/><line x1="518" y1="233" x2="474" y2="233"/><line x1="268" y1="233" x2="224" y2="233"/>
+      </g>
+      <g font-size="17" font-weight="600" fill="#e6eef7">
+        <text x="36" y="70">1 Download</text><text x="286" y="70">2 Labels</text><text x="536" y="70">3 Select B-scans</text><text x="786" y="70">4 Embeddings</text>
+        <text x="786" y="226">5 Quality control</text><text x="536" y="226">6 Mixed models</text><text x="286" y="226">7 Stratification</text><text x="36" y="226">8 Report</text>
+      </g>
+      <g font-size="14" fill="#a9bfd4">
+        <text x="36" y="96">Zenodo, md5-checked</text><text x="286" y="96">tidy tables</text><text x="536" y="96">3 central per visit</text><text x="786" y="96">ResNet-50 on Apple GPU</text>
+        <text x="786" y="252">missingness, shortcuts</text><text x="536" y="252">rate of change per eye</text><text x="286" y="252">baseline patient groups</text><text x="36" y="252">interactive HTML</text>
+      </g>
+      <g font-size="13.5" fill="#ffd43b">
+        <text x="20" y="28">31.6 GB + 6 MB</text><text x="270" y="28">1,594 eye-visits</text><text x="520" y="28">4,782 images, 1.1 GB</text><text x="770" y="28">2,048 numbers per image</text>
+        <text x="885" y="160">5 PCs per eye</text><text x="520" y="296">slopes, CIs, held-out error</text><text x="270" y="296">k = 4 strata</text><text x="20" y="296">report.html</text>
+      </g>
+      <text x="20" y="322" font-size="14" fill="#a9bfd4">Same code in notebooks/olives_full_analysis.ipynb (frequentist) and the Bayesian notebook (PyMC).</text>
+    </svg>
+  </figure>
+  <p class="small">Run it: <code>./scripts/setup_mac.sh --all</code> once, then <code>./scripts/run_mac.sh full</code>, or open <code>notebooks/olives_full_analysis.ipynb</code> and Run All (about 80 s once images and embeddings are cached).</p>
+</div></section>
+
+<section class="band" id="s-labels"><div class="wrap">
+  <div class="step"><span class="num">1</span><h2>Download, then 2 · Labels into tidy tables</h2></div>
+  <dl class="facts">
+    <div><dt>Starts from</dt><dd>The two Zenodo zips. Download is resumable and checked with md5.</dd></div>
+    <div><dt>Does</dt><dd>Parses every path, joins BCVA/CST and the 16 biomarkers, aggregates 49 B-scans into one row per eye-visit.</dd></div>
+    <div><dt>Produces</dt><dd><code>images.csv</code> (78,185 rows) and <code>visits.csv</code> (1,594 rows) with time, baseline BCVA and ΔBCVA.</dd></div>
+    <div><dt>Why</dt><dd>Statistics work on visits and eyes, not on files. ΔBCVA removes each eye's starting level.</dd></div>
+  </dl>
+  <p>Time is the visit number since baseline (TREX-DME numbers its visits V1, V2…; PRIME labels them by week). A biomarker value such as 0.82 means "present in 82% of that visit's B-scans".</p>
+  <p class="say">"I start from the public label spreadsheet: one row per OCT slice. I collapse it to one row per eye and visit, and define the outcome as change in letters from that eye's own baseline."</p>
+</div></section>
+
+<section class="band" id="s-bscans"><div class="wrap">
+  <div class="step"><span class="num">3</span><h2>Select the central B-scans</h2></div>
+  <dl class="facts">
+    <div><dt>Starts from</dt><dd>OLIVES.zip with its two nested zips (161,081 images) and the label paths.</dd></div>
+    <div><dt>Does</dt><dd>Keeps the 3 B-scans nearest the centre of each 49-slice volume; streams just those out of the nested zips in one pass (about 5 min).</dd></div>
+    <div><dt>Produces</dt><dd>4,782 images (1,594 visits × 3), 100% matched to labels, 1.1 GB on disk.</dd></div>
+    <div><dt>Why</dt><dd>The centre is the fovea, where DME affects reading. Using all 78k images would add time, not much signal.</dd></div>
+  </dl>
+  <figure class="diagram">
+    <svg viewBox="0 0 1000 220" role="img" aria-label="An OCT volume as a stack of 49 B-scans; the 3 central slices, 23 to 25, are highlighted and used">
+      <g id="stack"></g>
+      <g font-size="16" fill="#e6eef7">
+        <text x="450" y="70" font-weight="600">One OCT volume = 49 parallel B-scans</text>
+        <text x="450" y="100" fill="#a9bfd4">slice 0 at one edge of the macula, slice 48 at the other</text>
+        <text x="450" y="140" fill="#ffd43b" font-weight="600">Slices 23, 24, 25: through the fovea</text>
+        <text x="450" y="168" fill="#a9bfd4">embedded and averaged into one vector per visit</text>
+      </g>
+    </svg>
+  </figure>
+  <figure>
+    <img src="img/bscans_central.png" alt="The three central B-scans 23, 24 and 25 of the baseline volume of eye 201_1" width="2054" height="502" loading="lazy">
+    <figcaption>The three slices actually used for eye 201_1 at baseline. Neighbouring slices look alike, so averaging them reduces noise.</figcaption>
+  </figure>
+  <p class="say">"Each visit has a 49-slice volume. I keep the three foveal slices, which carry the macular oedema signal, and that cuts 34 GB down to 1 GB."</p>
+</div></section>
+
+<section class="band" id="s-embed"><div class="wrap">
+  <div class="step"><span class="num">4</span><h2>Turn images into numbers (embeddings)</h2></div>
+  <dl class="facts">
+    <div><dt>Starts from</dt><dd>The 4,782 central B-scans.</dd></div>
+    <div><dt>Does</dt><dd>Feeds each into ResNet-50 (pretrained on ImageNet, frozen, via timm) on the Apple GPU; keeps the 2,048 numbers before the classifier; averages the 3 slices of a visit.</dd></div>
+    <div><dt>Produces</dt><dd>1,594 visit vectors. Each eye's <b>first</b> visit vector is reduced by PCA to 5 principal components.</dd></div>
+    <div><dt>Why</dt><dd>Models need a few numbers per eye. Using baseline only means later outcomes never leak into the features.</dd></div>
+  </dl>
+  <figure>
+    <img src="img/pcs.png" alt="Scree plot of principal components and scatter of eyes on PC1 and PC2 coloured by trial" width="2055" height="742" loading="lazy">
+    <figcaption>Left: 5 components keep 25% of the variation in 2,048 dimensions. Right: the two trials separate clearly on PC1, a first warning that the features encode which trial (device, site, protocol) an eye came from.</figcaption>
+  </figure>
+  <p class="say">"A frozen CNN turns each slice into 2,048 numbers. With 96 eyes I don't fine-tune; I compress to five principal components from the baseline scan only."</p>
+</div></section>
+
+<section class="band" id="s-qc"><div class="wrap">
+  <div class="step"><span class="num">5</span><h2>Quality control before any model</h2></div>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>Check</th><th class="n">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Missing BCVA / CST</td><td class="n">0.06%</td></tr>
+          <tr><td>Visits per eye</td><td class="n">3 to 27, median 17</td></tr>
+          <tr><td>BCVA outside 0 to 100</td><td class="n">0</td></tr>
+          <tr><td>Duplicate eye-visits</td><td class="n">0</td></tr>
+          <tr><td>Visit-to-visit jumps over 15 letters</td><td class="n">11</td></tr>
+          <tr><td>Patients contributing both eyes</td><td class="n">9</td></tr>
+          <tr><td><b>Trial predictable from baseline features</b></td><td class="n hl"><b>94% balanced accuracy</b></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <p><b>The shortcut check</b> trains a classifier to guess the trial from each eye's baseline image features, with cross-validation split by patient. 94% means the features mostly say <i>which trial</i>, not only <i>how sick</i>. Consequences: trial is adjusted for in every model, and clusters are read with care.</p>
+      <p>Both eyes of 9 patients are correlated, so every train/test split keeps a patient's eyes together. The 11 large jumps later motivate a heavy-tailed (Student-t) model.</p>
+    </div>
+  </div>
+  <figure>
+    <img src="img/qc.png" alt="Histogram of visits per eye by trial and distribution of BCVA by trial" width="2055" height="646" loading="lazy">
+  </figure>
+  <p class="say">"Before modelling I check the data, and one check matters most: the image features predict the trial with 94% accuracy, so I adjust for trial everywhere and treat clusters with suspicion."</p>
+</div></section>
+
+<section class="band" id="s-lmm"><div class="wrap">
+  <div class="step"><span class="num">6</span><h2>Model the rate of change: linear mixed-effects model</h2></div>
+  <dl class="facts">
+    <div><dt>Starts from</dt><dd><code>visits.csv</code> follow-up visits (1,497) and the 5 baseline PCs per eye.</dd></div>
+    <div><dt>Does</dt><dd>Fits ΔBCVA over time with a random intercept and slope per eye; compares a clinical model M0 with M1 that adds image PCs and PC × time.</dd></div>
+    <div><dt>Produces</dt><dd>Average slope with 95% CI, spread of eye slopes, a slope for every eye, and prediction error on held-out patients.</dd></div>
+    <div><dt>Why</dt><dd>Visits from one eye are correlated; a mixed model respects that and gives each eye its own trajectory.</dd></div>
+  </dl>
+  <p><b>In words:</b> ΔBCVA = average start + <span class="hl">average slope × time</span> + effect of baseline BCVA + trial + image PCs + <span class="hl">PCs × time</span> (do images change the slope?) + this eye's own offset and own slope + noise. Written for statsmodels: <code>delta_bcva ~ time + baseline_c + C(trial) + pc1…pc5 + time:pc1…time:pc5</code>, groups = eye, random effects <code>~time</code>.</p>
+  <figure>
+    <img src="img/lmm.png" alt="Spaghetti plot of ΔBCVA per eye with fitted average line, and histogram of eye-specific slopes by trial" width="2054" height="742" loading="lazy">
+    <figcaption>Average trend +0.16 letters per visit (95% CI 0.09 to 0.23), so about +2.6 letters over 16 visits. The spread of eye slopes (SD 0.28) is almost twice the average: TREX-DME eyes mostly improve, PRIME eyes sit near zero.</figcaption>
+  </figure>
+  <figure>
+      <img style="max-width:900px" src="img/forest.png" alt="Forest plot of fixed effects with confidence intervals" width="1727" height="870" loading="lazy">
+  </figure>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Reading the fixed effects</h3>
+      <ul>
+        <li><b>Baseline BCVA −0.38:</b> eyes that start worse gain more (room to improve, and regression to the mean).</li>
+        <li><b>time × PC1 +0.18:</b> one image direction goes with faster gain, but PC1 is largely the trial axis.</li>
+        <li><b>All image terms together</b> do not improve fit: likelihood-ratio test p = 0.84; AIC 8,502 for M0 against 8,516 for M1 (lower is better).</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Prediction on 22 held-out patients (25 eyes)</h3>
+      <p class="small">Mean absolute error of ΔBCVA in letters; models fitted on the other 71 eyes, PCA refitted on training eyes only.</p>
+      <div class="bars" id="mae"></div>
+    </div>
+  </div>
+  <p class="say">"On average vision improves by about a sixth of a letter per visit, but eyes differ almost twice as much as that. Adding image features improves held-out error only slightly, from 7.1 to 6.8 letters, and not significantly in-sample."</p>
+</div></section>
+
+<section class="band" id="s-strata"><div class="wrap">
+  <div class="step"><span class="num">7</span><h2>Look for patient strata at baseline</h2></div>
+  <dl class="facts">
+    <div><dt>Starts from</dt><dd>The 5 baseline PCs per eye (outcomes are not used).</dd></div>
+    <div><dt>Does</dt><dd>k-means for k = 2 to 5; picks k by separation (silhouette) and bootstrap stability (adjusted Rand index, target 0.75).</dd></div>
+    <div><dt>Produces</dt><dd>4 strata (23, 25, 34 and 14 eyes), then tests whether their later slopes differ.</dd></div>
+    <div><dt>Why</dt><dd>Strata that predict progression would let a trial enrol the fast progressors.</dd></div>
+  </dl>
+  <figure>
+    <img src="img/strata.png" alt="Strata on PC1 and PC2, silhouette and bootstrap ARI by k, and mean ΔBCVA over time per stratum" width="2374" height="710" loading="lazy">
+    <figcaption>Strata look different in later ΔBCVA (Kruskal–Wallis on eye slopes p = 0.0003), but they are <b>unstable</b> (bootstrap ARI 0.37, below 0.75 for every k), the mixed model's stratum × time terms are not significant (p = 0.93, 0.25, 0.16), and they partly mirror the trials (Cramér's V 0.52; stratum 3 is entirely TREX-DME).</figcaption>
+  </figure>
+  <p class="say">"The clustering finds groups that seem to progress differently, but they're unstable and mostly re-discover the two trials, so I present them as exploratory, not as a stratification tool."</p>
+</div></section>
+
+<section class="band" id="s-robust"><div class="wrap">
+  <div class="step"><span class="num">+</span><h2>Robustness: is it the trial, or the disease?</h2></div>
+  <p>An extra analysis in the notebook (section 10): two follow-ups to the shortcut check, each re-running the whole longitudinal analysis.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Baseline features</th><th class="n">Trial probe</th><th class="n">LR test p (M1 vs M0)</th><th class="n">Held-out MAE, M1</th></tr></thead>
+    <tbody>
+      <tr><td>ResNet-50 image embeddings</td><td class="n">0.94</td><td class="n">0.84</td><td class="n">6.77</td></tr>
+      <tr><td>Same, trial effect subtracted</td><td class="n">removed</td><td class="n">0.27</td><td class="n">6.81</td></tr>
+      <tr><td>Clinical labels: 16 biomarkers + CST</td><td class="n">0.86</td><td class="n hl"><b>0.010</b></td><td class="n">6.94</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:14px">The expert biomarker labels <b>do</b> explain differences in the rate of change (p = 0.010); the generic image features do not. Removing the trial effect from the image features also dissolves the strata (agreement with the original strata, ARI 0.24). A retina-specific foundation model such as RETFound is the obvious next feature extractor to test.</p>
+  <p class="say">"When I swap generic image features for what clinicians actually grade, fluid, DRIL, hyperreflective foci, the model improves significantly. That tells me the ImageNet features are the weak link, not the modelling."</p>
+</div></section>
+
+<section class="band" id="s-bayes"><div class="wrap">
+  <div class="step"><span class="num">+</span><h2>The same question, Bayesian (PyMC)</h2></div>
+  <dl class="facts">
+    <div><dt>Starts from</dt><dd>The same data and PCs as step 6 (separate Bayesian notebook).</dd></div>
+    <div><dt>Does</dt><dd>Hierarchical model with correlated eye intercepts and slopes, weakly informative priors, 4 chains × 1,000 draws with nutpie.</dd></div>
+    <div><dt>Produces</dt><dd>Posterior for every parameter and every eye, model comparison by leave-one-out cross-validation (LOO), calibrated prediction intervals.</dd></div>
+    <div><dt>Why</dt><dd>Gives direct probabilities and an interval for the between-eye spread, which REML cannot.</dd></div>
+  </dl>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>Result (full run)</th><th class="n">Value</th></tr></thead>
+        <tbody>
+          <tr><td>Convergence</td><td class="n">R-hat ≤ 1.01, ESS ≥ 700, 0 divergences</td></tr>
+          <tr><td>Average slope</td><td class="n">+0.162 (94% CrI 0.093 to 0.233)</td></tr>
+          <tr><td>P(average slope &gt; 0)</td><td class="n">&gt; 0.999</td></tr>
+          <tr><td>SD of eye slopes</td><td class="n">0.289 (0.220 to 0.367)</td></tr>
+          <tr><td>Eyes credibly improving / worsening</td><td class="n">26 / 5 (65 uncertain)</td></tr>
+          <tr><td>LOO: image features vs clinical only</td><td class="n">tie (difference 0.3)</td></tr>
+          <tr><td>LOO: Student-t vs Normal errors</td><td class="n">Student-t better by 3.3 SE (ν ≈ 3.6)</td></tr>
+          <tr><td>Held-out 90% intervals cover</td><td class="n">83% of visits</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <p>The Bayesian and frequentist estimates agree closely (slope 0.162 vs 0.161), which is the reassuring answer. The Bayesian model adds the interval for between-eye variation, a probability for every eye, and the finding that errors are heavy-tailed: the occasional large jump between visits is better described by a Student-t likelihood.</p>
+      <p>Prediction intervals for new patients are slightly too narrow (83% instead of 90%), another argument for the robust model.</p>
+    </div>
+  </div>
+  <figure>
+    <img src="img/bayes_slopes.png" alt="Caterpillar plot of 96 eye-specific slopes with credible intervals, and shrinkage plot of per-eye regression against hierarchical estimates" width="2214" height="774" loading="lazy">
+    <figcaption>Left: every eye's slope with its 94% credible interval. Right: shrinkage; eyes whose separate regression gives an extreme slope from few or noisy visits are pulled toward the population. Chart drawn from a quick 2-chain run; the full run gives the same picture (26 improving, 5 worsening).</figcaption>
+  </figure>
+  <p class="say">"The Bayesian version confirms the average trend with near certainty, puts an interval on how much eyes differ, and shows vision data have heavy tails, so a Student-t model predicts better."</p>
+</div></section>
+
+<section class="band" id="s-report"><div class="wrap">
+  <div class="step"><span class="num">8</span><h2>Report and reproducibility</h2></div>
+  <p>Step 8 writes <code>results/report.html</code> (single file, interactive charts, works offline) and <code>REPORT.md</code>. The notebook re-runs steps 6 to 8 and checks that its numbers equal the pipeline's: population slope, held-out error, LR test, chosen k and Kruskal–Wallis p all match exactly. Fixed seeds, patient-level splits, PCA fitted on training eyes only, and 11 unit and smoke tests.</p>
+</div></section>
+
+<section class="band" id="findings"><div class="wrap">
+  <h2>5 · What the analysis shows, and what it doesn't</h2>
+  <div class="verdict">
+    <div>
+      <h3 style="margin-top:0">Supported</h3>
+      <ul>
+        <li>Vision improves on average by <b>0.16 letters per visit</b> (95% CI 0.09 to 0.23; Bayesian P &gt; 0.999).</li>
+        <li>Eyes differ widely: SD of slopes 0.28 to 0.29, so about 95% fall between −0.40 and +0.73 letters per visit.</li>
+        <li>Worse baseline vision goes with more gain (−0.38 per letter).</li>
+        <li>Expert biomarker labels explain the rate of change (p = 0.010).</li>
+        <li>Errors are heavy-tailed; a Student-t model fits clearly better.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Not supported</h3>
+      <ul>
+        <li>Generic ResNet-50 features adding information (LR p = 0.84; LOO tie; held-out MAE 7.11 to 6.77 letters only).</li>
+        <li>Stable, clinically meaningful strata (ARI 0.37; strata track the trials).</li>
+        <li>Natural history: all eyes were treated, so rates reflect treatment.</li>
+        <li>Transfer to geographic atrophy or Stargardt disease: the pipeline transfers, the estimates do not.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="present"><div class="wrap">
+  <h2>6 · How to present it, from zero</h2>
+  <p>A 12-minute talk. Scroll this page as your slides; each step ends with a sentence you can say.</p>
+  <div class="scroll"><table class="talk stack">
+    <thead><tr><th>Minute</th><th>Show</th><th>Key message</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Minute">0:00</td><td data-l="Show">Top of page, OCT pair</td><td data-l="Key message">"This is one eye: fluid at baseline, resolved two years later, 10 letters gained. Can we predict who does this?"</td></tr>
+      <tr><td data-l="Minute">1:00</td><td data-l="Show">Section 1, terms</td><td data-l="Key message">DR/DME, BCVA, OCT; the four questions a trial team asks.</td></tr>
+      <tr><td data-l="Minute">2:00</td><td data-l="Show">Section 2, file tree and trial table</td><td data-l="Key message">Open, longitudinal: 87 patients, 96 eyes, 1,594 visits, 78k B-scans, two trials that differ a lot.</td></tr>
+      <tr><td data-l="Minute">3:30</td><td data-l="Show">Path diagram and trajectories</td><td data-l="Key message">Metadata live in the file names; outcome is ΔBCVA from each eye's own baseline.</td></tr>
+      <tr><td data-l="Minute">4:30</td><td data-l="Show">Section 3, pipeline</td><td data-l="Key message">Eight re-runnable steps; 31.6 GB becomes 5 numbers per eye.</td></tr>
+      <tr><td data-l="Minute">5:00</td><td data-l="Show">Steps 3–4</td><td data-l="Key message">Central B-scans, frozen ResNet-50, PCA on baseline only (no leakage).</td></tr>
+      <tr><td data-l="Minute">6:00</td><td data-l="Show">Step 5, QC</td><td data-l="Key message">Shortcut check: features predict the trial 94% of the time.</td></tr>
+      <tr><td data-l="Minute">7:00</td><td data-l="Show">Step 6, model and results</td><td data-l="Key message">+0.16 letters/visit; eyes differ twice as much; images help little on held-out patients.</td></tr>
+      <tr><td data-l="Minute">8:30</td><td data-l="Show">Step 7 and robustness</td><td data-l="Key message">Strata unstable and trial-driven; clinical labels beat image features.</td></tr>
+      <tr><td data-l="Minute">9:30</td><td data-l="Show">Bayesian extension</td><td data-l="Key message">Same answer with probabilities; heavy tails; calibration check.</td></tr>
+      <tr><td data-l="Minute">10:30</td><td data-l="Show">Section 5</td><td data-l="Key message">What is supported and what is not, said plainly.</td></tr>
+      <tr><td data-l="Minute">11:15</td><td data-l="Show">Section 7</td><td data-l="Key message">What I would do with your multi-site data.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Questions to expect</h3>
+  <dl class="qa">
+    <dt>Why ΔBCVA rather than BCVA?</dt><dd>It removes between-eye baseline differences; adjusting for baseline BCVA handles regression to the mean and the ceiling near 85 to 90 letters.</dd>
+    <dt>Why random slopes?</dt><dd>Eyes progress at different speeds. The slope SD (0.28) quantifies that, and it is exactly what an enrichment design exploits.</dd>
+    <dt>Both eyes of one patient?</dt><dd>Splits are by patient, so no patient is in train and test. The next refinement is eye nested in patient as an extra random effect.</dd>
+    <dt>Isn't 96 eyes tiny?</dt><dd>Yes. That's why I keep models simple, report intervals and validate on held-out patients. The pipeline scales unchanged to larger cohorts.</dd>
+    <dt>Why not fine-tune a network?</dt><dd>With 96 eyes, a frozen backbone with linear models is more reproducible and less prone to overfitting. The robustness check suggests a retina-specific backbone is the better next step.</dd>
+    <dt>How do you know the clusters are real?</dt><dd>I don't claim they are: bootstrap ARI 0.37 is below the 0.75 target, the mixed-model test is negative, and they align with the trials.</dd>
+    <dt>Why is the Bayesian interval for new patients too narrow?</dt><dd>Visit-to-visit jumps are heavier-tailed than Normal (ν ≈ 3.6); the Student-t model wins on LOO and should be used for prediction.</dd>
+  </dl>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+  <h2>7 · Limits and next steps</h2>
+  <div class="verdict">
+    <div>
+      <h3 style="margin-top:0">Limits</h3>
+      <ul>
+        <li>Small cohort (96 eyes, 87 patients) from two trials with different populations.</li>
+        <li>Treated eyes: the rates describe response to treatment.</li>
+        <li>Time is visit number, not exact dates (PRIME's week labels could give real time).</li>
+        <li>3 of 49 B-scans per visit; ImageNet features that encode the trial.</li>
+        <li>Random effects per eye, not eye within patient.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Next steps</h3>
+      <ul>
+        <li>RETFound or another OCT foundation model as the feature extractor; compare with ResNet-50.</li>
+        <li>Use the unused metadata: age, diabetes duration and HbA1c (PRIME sheet), injections.</li>
+        <li>Eye nested in patient; Student-t errors as the default.</li>
+        <li>Time-to-event endpoints (for example a 15-letter loss) for conversion-style trial endpoints.</li>
+        <li>Leave-one-site-out validation and sample-size estimates for enrichment designs on multi-site data.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer>
+  <div class="wrap">
+    Data: OLIVES, Prabhushankar M. et al., NeurIPS 2022 Datasets and Benchmarks, CC BY 4.0, doi:10.5281/zenodo.7105232. Figures and numbers come from this project's full-mode run (ResNet-50 embeddings, 3 central B-scans per visit, seed from config.yaml); regenerate the figures with <code>presentation/make_figures.py</code>.
+  </div>
+</footer>
+
+<script>
+{
+  const mae = [
+    ["No change (ΔBCVA = 0)", 7.50, false],
+    ["M0: clinical only", 7.11, false],
+    ["M1: + image PCs", 6.77, true],
+    ["M1: + biomarker labels", 6.94, false],
+    ["Bayesian M1", 6.75, true]
+  ];
+  const max = 8;
+  document.getElementById("mae").innerHTML = mae.map(([l, v, best]) =>
+    `<div class="bar"><span>${l}</span><i class="${best ? "best" : ""}" style="width:${(v / max * 100).toFixed(1)}%"></i><b>${v.toFixed(2)}</b></div>`).join("");
+
+  const g = document.getElementById("stack");
+  let s = "";
+  for (let i = 0; i < 49; i++) {
+    const dx = i * 3.1, dy = -i * 1.1, hot = i >= 23 && i <= 25;
+    s += `<path d="M${60 + dx} ${170 + dy} L${200 + dx} ${170 + dy} L${250 + dx} ${80 + dy} L${110 + dx} ${80 + dy} Z" fill="${hot ? "rgba(255,212,59,0.55)" : "rgba(143,211,255,0.05)"}" stroke="${hot ? "#ffd43b" : "#3a6290"}" stroke-width="${hot ? 1.6 : 0.6}"/>`;
+  }
+  g.innerHTML = s;
+  }
+</script>
+</body>
+</html>

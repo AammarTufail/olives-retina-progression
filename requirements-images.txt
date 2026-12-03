@@ -1,0 +1,6 @@
+# Deep-learning embeddings (full mode). On Apple Silicon the standard wheels include MPS (GPU) support.
+# Linux + NVIDIA: the default torch wheel bundles CUDA; for a specific CUDA build see https://pytorch.org
+torch>=2.1
+timm>=0.9.12
+huggingface_hub>=0.20
+safetensors>=0.4

@@ -1,0 +1,12 @@
+.venv/
+.conda-env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep
+*.part

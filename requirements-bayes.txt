@@ -1,0 +1,4 @@
+# Optional Bayesian hierarchical model (--bayes)
+pymc>=5.10
+arviz>=0.17
+nutpie>=0.13
