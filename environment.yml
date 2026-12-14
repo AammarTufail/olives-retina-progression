@@ -2,7 +2,7 @@
 #   macOS ./scripts/setup_mac.sh   Linux ./scripts/setup_linux.sh   Windows .\scripts\setup_windows.ps1
 # By hand:  conda env create -f environment.yml && conda activate olives-retina
 # Extras by hand (what --images / --bayes add):
-#   conda install -n olives-retina -c conda-forge pytorch torchvision timm huggingface_hub safetensors
+#   conda install -n olives-retina -c conda-forge pytorch torchvision timm huggingface_hub safetensors transformers peft
 #   conda install -n olives-retina -c conda-forge pymc arviz
 # Everything in one go:  conda env create -f environment-all.yml
 name: olives-retina

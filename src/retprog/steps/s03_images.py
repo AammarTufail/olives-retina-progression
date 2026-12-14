@@ -76,34 +76,43 @@ def _extract_wanted(z: zipfile.ZipFile, wanted: set[str], out_dir: Path, found: 
     return n_images
 
 
-def run(ctx: Ctx) -> dict:
-    img = pd.read_csv(ctx.processed / "images.csv")
-    k = int(ctx.cfg["images"]["scans_per_visit"])
-    sel = select_scans(img, k, ctx.cfg["images"].get("modality", "oct"))
-    log.info("Selected %d images (%d per eye-visit) from %d labelled images", len(sel), k, len(img))
-    out_dir = ctx.interim / "images"
-    files: list[str | None] = []
+def locate_images(ctx: Ctx, rel_paths) -> list[str | None]:
+    """Local file for every label path (None if not found).
+
+    Uses images.root when set (an already unzipped copy); otherwise extracts what is missing from
+    OLIVES.zip (descending into its nested zips) into data/interim/images/. Already extracted files
+    are reused, so calling this again is instant.
+    """
+    rel_paths = list(rel_paths)
     root_cfg = ctx.cfg["images"].get("root")
     if root_cfg:  # images already unzipped by the user
         root = Path(root_cfg)
         root = root if root.is_absolute() else ROOT / root
         log.info("Indexing existing image folder %s …", root)
         idx = index_folder(root)
-        files = [str(idx[suffix_key(p)]) if suffix_key(p) in idx else None for p in sel["rel_path"]]
-    else:
-        zpath = ctx.raw / ctx.cfg["zenodo"]["images_file"]
+        return [str(idx[suffix_key(p)]) if suffix_key(p) in idx else None for p in rel_paths]
+    out_dir = ctx.interim / "images"
+    zpath = ctx.raw / ctx.cfg["zenodo"]["images_file"]
+    wanted = {suffix_key(p) for p in rel_paths}
+    found = {k: str(v) for k, v in index_folder(out_dir).items() if k in wanted} if out_dir.exists() else {}
+    if len(found) < len(wanted):  # extract only what is not on disk yet
         if not zpath.exists():
             raise SystemExit(f"{zpath} not found. Run --mode full to download it, or set images.root in config.yaml.")
-        wanted = {suffix_key(p) for p in sel["rel_path"]}
-        found = {k: str(v) for k, v in index_folder(out_dir).items() if k in wanted} if out_dir.exists() else {}
-        if len(found) < len(wanted):  # extract only what is not on disk yet
-            with zipfile.ZipFile(zpath) as z:
-                n_images = _extract_wanted(z, wanted, out_dir, found)
-            log.info("Archive contains %d images; %d of the selected ones extracted to %s",
-                     n_images, len(found), out_dir)
-        else:
-            log.info("All selected images already extracted in %s", out_dir)
-        files = [found.get(suffix_key(p)) for p in sel["rel_path"]]
+        with zipfile.ZipFile(zpath) as z:
+            n_images = _extract_wanted(z, wanted, out_dir, found)
+        log.info("Archive contains %d images; %d of the %d requested are now in %s",
+                 n_images, len(found), len(wanted), out_dir)
+    else:
+        log.info("All %d requested images already extracted in %s", len(wanted), out_dir)
+    return [found.get(suffix_key(p)) for p in rel_paths]
+
+
+def run(ctx: Ctx) -> dict:
+    img = pd.read_csv(ctx.processed / "images.csv")
+    k = int(ctx.cfg["images"]["scans_per_visit"])
+    sel = select_scans(img, k, ctx.cfg["images"].get("modality", "oct"))
+    log.info("Selected %d images (%d per eye-visit) from %d labelled images", len(sel), k, len(img))
+    files = locate_images(ctx, sel["rel_path"])
     sel = sel.assign(file=files)
     matched = sel["file"].notna()
     if matched.mean() < 0.5:

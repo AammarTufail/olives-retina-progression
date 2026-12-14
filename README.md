@@ -225,7 +225,7 @@ Works from a normal PowerShell window (no `conda init` needed). If PowerShell bl
 
 | macOS / Linux       | Windows           | What it does                                                                                |
 | ------------------- | ----------------- | ------------------------------------------------------------------------------------------- |
-| `--images`        | `-Images`       | add PyTorch, torchvision, timm, huggingface_hub (full mode)                                 |
+| `--images`        | `-Images`       | add PyTorch, torchvision, timm, huggingface_hub, transformers, peft (full mode, DINOv3)      |
 | `--bayes`         | `-Bayes`        | add PyMC + ArviZ + nutpie (`--bayes` model; nutpie needs no C++ compiler)                 |
 | `--all`           | `-All`          | images + Bayesian                                                                           |
 | `--name NAME`     | `-EnvName NAME` | use another environment name (remembered in `.conda-env`)                                 |
@@ -270,7 +270,7 @@ Design choices worth discussing in an interview (see `docs/INTERVIEW_TALKING_POI
 
 ## 5. Configuration
 
-Everything lives in `config.yaml`: backbone (`resnet50`, `dinov2_small`, `retfound_oct`, `timm:<name>`), B-scans per visit, number of PCs, candidate *k*, bootstrap count, held-out fraction.
+Everything lives in `config.yaml`: backbone (`resnet50`, `dinov2_small`, `retfound_oct`, `dinov3_vits16` / `dinov3_vitb16` / `dinov3_vitl16` / `dinov3_vith16plus` / `dinov3_vit7b16`, `timm:<name>`), B-scans per visit, number of PCs, candidate *k*, bootstrap count, held-out fraction, and the `finetune:` defaults for DINOv3.
 
 **If the label columns are not detected** (OLIVES releases have used slightly different names):
 
@@ -292,16 +292,41 @@ python run_pipeline.py --mode full --steps embeddings,qc,longitudinal,stratify,r
 python run_pipeline.py --mode labels --bayes          # adds the PyMC model
 ```
 
+### DINOv3: frozen features and fine-tuning
+
+[DINOv3](https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m) (Meta AI, August 2025) runs **on top of** the main pipeline; every run writes to its own folder under `results/dinov3/`, so the ResNet-50 results stay untouched.
+
+1. Once: `./scripts/setup_mac.sh --images`; accept the DINOv3 licence on the Hugging Face model page of each size you use; `huggingface-cli login`.
+2. Main pipeline done once: `./scripts/run_mac.sh full`.
+3. Run:
+
+```bash
+./scripts/run_dinov3.sh --quick          # 2 folds, 1 epoch: checks everything works
+./scripts/run_dinov3.sh                  # frozen DINOv3 + fine-tuning + comparison (defaults: finetune: in config.yaml)
+./scripts/run_dinov3.sh --model dinov3_vitl16 --strategy lora --epochs 20 --batch-size 16
+python run_finetune.py finetune --strategy linear_probe   # minutes; or frozen | finetune | compare | all
+```
+
+or step by step with explanations in `notebooks/dinov3_finetuning.ipynb`.
+
+- **Frozen:** DINOv3 embeds the 4,782 central B-scans; the full analysis runs in `results/dinov3/<model>_frozen/`.
+- **Fine-tuned:** the network learns the **16 expert biomarkers** on 9,408 labelled B-scans (not the 96 progression slopes, which are far too few). Strategies: `linear_probe`, `last_blocks`, `lora` (default), `full`.
+- **No leakage:** 5-fold cross-validation **by patient**, balanced by trial; early stopping on training patients only; every eye's features come from the fold model that never saw that patient (out-of-fold). The mixed models, strata and report then run unchanged in `results/dinov3/<model>_<strategy>/`.
+- **Compare:** `results/dinov3/comparison.csv` puts the ResNet-50 run and every DINOv3 run side by side (trial probe, LR test, held-out MAE, strata stability, biomarker AUROC).
+
+Rough times on an M2 Max (estimates): frozen ViT-B a few minutes; LoRA ViT-B 15 epochs × 5 folds about 3–5 h; ViT-L LoRA about 10–15 h (about 1–2 h on one cloud A100/H100 with `--device cuda`).
+
 ## 7. Project layout
 
 ```
 olives-retina-progression/
 ├── run_pipeline.py            one entry point (modes, steps, inspect)
+├── run_finetune.py            DINOv3 frozen / fine-tuning / comparison (scripts/run_dinov3.sh wraps it)
 ├── config.yaml                all settings
-├── src/retprog/               package: utils, columns, features, synthetic, steps/s01…s08
+├── src/retprog/               package: utils, columns, features, synthetic, finetune (DINOv3), steps/s01…s08
 ├── scripts/                   setup + run for macOS, Linux, Windows (.sh / .ps1 / .bat)
 ├── tests/                     pytest: path parsing, column detection, leakage, zip matching, full demo
-├── notebooks/                 olives_full_analysis.ipynb (A–Z analysis), walkthrough.ipynb (short)
+├── notebooks/                 olives_full_analysis.ipynb (A–Z analysis), dinov3_finetuning.ipynb, walkthrough.ipynb
 ├── presentation/              index.html walkthrough for presenting + make_figures.py
 ├── docs/DATA.md               dataset details, licence, citation
 ├── docs/INTERVIEW_TALKING_POINTS.md
@@ -314,7 +339,7 @@ olives-retina-progression/
 
 - OLIVES is small (≈96 eyes), treated DR/DME patients from two trials: slopes reflect treatment, not natural history, and the disease is not GA or Stargardt. The **pipeline** transfers; the **estimates** do not.
 - Random effects are per eye; a patient-level effect (eye nested in patient) is the natural next step.
-- ImageNet backbones are not retina-specific; RETFound features are preferable when access is available.
+- ImageNet backbones are not retina-specific; DINOv3 (fine-tuned on the expert biomarkers) or RETFound features are the next step, and the DINOv3 pipeline is included but its results are not part of the summary above until it is run.
 - Embedding-based strata must be checked against site/device effects before clinical interpretation.
 
 ## 9. Data & citation

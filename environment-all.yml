@@ -29,6 +29,8 @@ dependencies:
   - timm>=0.9.12
   - huggingface_hub>=0.20
   - safetensors>=0.4
+  - transformers>=4.56
+  - peft>=0.13
   - pymc>=5.10
   - arviz>=0.17
   - nutpie>=0.13

@@ -27,7 +27,7 @@ def baseline_matrix(ctx: Ctx, visits: pd.DataFrame, use_images: bool | None = No
     """
     if use_images is None:
         use_images = ctx.mode != "labels"
-    emb_path = ctx.processed / "visit_embeddings.npz"
+    emb_path = ctx.processed / (ctx.cfg.get("embeddings", {}).get("features_file") or "visit_embeddings.npz")
     if use_images and emb_path.exists():
         z = np.load(emb_path, allow_pickle=True)
         E = pd.DataFrame(z["X"], index=pd.MultiIndex.from_arrays([z["eye_uid"].astype(str), z["visit_num"].astype(int)],

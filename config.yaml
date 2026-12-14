@@ -32,7 +32,9 @@ images:
   modality: oct           # oct | fundus
 
 embeddings:
-  backbone: resnet50      # resnet50 | dinov2_small | retfound_oct | timm:<model-name>
+  backbone: resnet50      # resnet50 | dinov2_small | retfound_oct | dinov3_vits16 | dinov3_vitb16 | dinov3_vitl16
+                          # | dinov3_vith16plus | dinov3_vit7b16 | dinov3:<hf-id or folder> | timm:<model-name>
+  features_file: null     # per-visit embeddings file in data/processed/ (null = visit_embeddings.npz)
   image_size: 224
   batch_size: 32
   device: auto            # auto picks mps (Mac) > cuda > cpu
@@ -43,3 +45,17 @@ analysis:
   test_fraction: 0.25     # held-out PATIENTS for evaluation
   k_range: [2, 3, 4, 5]   # candidate numbers of patient strata
   bootstrap: 100          # resamples for cluster-stability (ARI)
+
+finetune:                 # DINOv3 fine-tuning (run_finetune.py, scripts/run_dinov3.sh, notebooks/dinov3_finetuning.ipynb)
+  model: dinov3_vitb16    # dinov3_vits16 (fast) | dinov3_vitb16 | dinov3_vitl16 (best, slower)
+  strategy: lora          # linear_probe | last_blocks | lora | full
+  epochs: 15
+  batch_size: 32          # lower to 16 for ViT-L or full fine-tuning on a laptop
+  lr: 0.0001              # backbone / adapters; the classification head uses 10x
+  folds: 5                # cross-validation folds, split by PATIENT
+  image_size: 224         # multiple of 16
+  last_n_blocks: 4        # strategy last_blocks
+  lora_r: 16              # strategy lora
+  patience: 4             # early stopping (epochs without better validation AUROC)
+  feature_kind: embedding # what the mixed models get: embedding (pooled features) | probs (16 biomarker probabilities)
+  device: auto

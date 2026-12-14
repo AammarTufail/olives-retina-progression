@@ -4,3 +4,6 @@ torch>=2.1
 timm>=0.9.12
 huggingface_hub>=0.20
 safetensors>=0.4
+transformers>=4.56   # DINOv3
+peft>=0.13           # LoRA fine-tuning
+torchvision

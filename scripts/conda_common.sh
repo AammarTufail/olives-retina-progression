@@ -5,7 +5,7 @@
 #   --name NAME on the setup script  >  $OLIVES_ENV  >  the name saved in .conda-env  >  olives-retina
 
 DEFAULT_ENV="olives-retina"
-IMAGE_PKGS=(pytorch torchvision "timm>=0.9.12" "huggingface_hub>=0.20" "safetensors>=0.4")
+IMAGE_PKGS=(pytorch torchvision "timm>=0.9.12" "huggingface_hub>=0.20" "safetensors>=0.4" "transformers>=4.56" "peft>=0.13")
 BAYES_PKGS=("pymc>=5.10" "arviz>=0.17" "nutpie>=0.13")
 
 say()  { printf '\033[1m==>\033[0m %s\n' "$*"; }

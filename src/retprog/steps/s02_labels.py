@@ -134,15 +134,20 @@ def tidy_images(df: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
     return out, info
 
 
+def biomarker_label_columns(bio: pd.DataFrame, m: dict) -> list[str]:
+    """The binary (0/1) expert biomarker columns of the biomarker table (path/ID/BCVA/CST excluded)."""
+    known = {v for v in m.values() if v}
+    return [c for c in bio.columns if c not in known and set(pd.unique(bio[c].dropna())) <= {0, 1, 0.0, 1.0}
+            and bio[c].notna().mean() > 0.5]
+
+
 def biomarker_features(bio: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Per eye-visit prevalence of each binary biomarker (fraction of labelled B-scans)."""
     m = detect_columns(bio, {})
     if not m["path"]:
         return pd.DataFrame()
     parsed = parse_paths(bio[m["path"]].astype(str))
-    known = {v for v in m.values() if v}
-    bcols = [c for c in bio.columns if c not in known and set(pd.unique(bio[c].dropna())) <= {0, 1, 0.0, 1.0}
-             and bio[c].notna().mean() > 0.5]
+    bcols = biomarker_label_columns(bio, m)
     if not bcols:
         return pd.DataFrame()
     pid = bio[m["patient"]].values if m["patient"] else parsed["folder"].values

@@ -5,10 +5,14 @@ Backbones
   dinov2_small   self-supervised DINOv2 ViT-S/14 (timm, no login needed)
   retfound_oct   RETFound OCT foundation model (gated on Hugging Face: accept the terms,
                  then `huggingface-cli login` or set HF_TOKEN). Weights are CC BY-NC 4.0.
+  dinov3_vits16 / dinov3_vits16plus / dinov3_vitb16 / dinov3_vitl16 / dinov3_vith16plus / dinov3_vit7b16
+                 Meta's DINOv3 self-supervised ViTs (Aug 2025) via Hugging Face transformers; gated:
+                 accept the DINOv3 licence on the model page, then `huggingface-cli login`
+  dinov3:<id>    any DINOv3 checkpoint by Hugging Face id or local folder (e.g. a fine-tuned model)
   timm:<name>    any timm model, e.g. timm:convnext_tiny
 
 Runs on Apple Silicon GPUs (MPS), NVIDIA (CUDA) or CPU.
-Output: data/processed/visit_embeddings.npz  (X, eye_uid, visit_num, backbone)
+Output: data/processed/<embeddings.features_file> (default visit_embeddings.npz; X, eye_uid, visit_num, backbone)
 """
 from __future__ import annotations
 
@@ -18,6 +22,81 @@ import pandas as pd
 from ..utils import Ctx, log, require, write_json
 
 RETFOUND_REPO = "YukunZhou/RETFound_mae_natureOCT"
+DINOV3_MODELS = {  # short name -> Hugging Face repo (all pretrained on LVD-1689M)
+    "dinov3_vits16": "facebook/dinov3-vits16-pretrain-lvd1689m",          # 21M params
+    "dinov3_vits16plus": "facebook/dinov3-vits16plus-pretrain-lvd1689m",  # 29M
+    "dinov3_vitb16": "facebook/dinov3-vitb16-pretrain-lvd1689m",          # 86M
+    "dinov3_vitl16": "facebook/dinov3-vitl16-pretrain-lvd1689m",          # 300M
+    "dinov3_vith16plus": "facebook/dinov3-vith16plus-pretrain-lvd1689m",  # 840M
+    "dinov3_vit7b16": "facebook/dinov3-vit7b16-pretrain-lvd1689m",        # 6.7B (inference only on a laptop)
+}
+IMAGENET_MEAN, IMAGENET_STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
+
+
+def dinov3_repo(name: str) -> str | None:
+    """Hugging Face id / local folder for a DINOv3 backbone name, or None if it is not a DINOv3 name."""
+    if name in DINOV3_MODELS:
+        return DINOV3_MODELS[name]
+    if name.startswith("dinov3:"):
+        return name.split(":", 1)[1]
+    return None
+
+
+def features_file(ecfg: dict) -> str:
+    """Name of the per-visit embeddings file (lets several backbones coexist in data/processed/)."""
+    return ecfg.get("features_file") or "visit_embeddings.npz"
+
+
+def load_oct(path, image_size: int) -> np.ndarray:
+    """Read one OCT B-scan as a 3 x H x W float array in [0, 1] (grey repeated on 3 channels)."""
+    from PIL import Image
+
+    im = Image.open(path)
+    if im.mode in ("I", "I;16", "I;16B", "F"):  # 16-bit / float scans: rescale to 0-1 ourselves
+        a = np.asarray(im, dtype=np.float32)
+        a = (a - a.min()) / (np.ptp(a) + 1e-6)
+        im = Image.fromarray((a * 255).astype(np.uint8))
+    im = im.convert("L").resize((image_size, image_size), Image.BILINEAR)
+    a = np.asarray(im, dtype=np.float32) / 255.0
+    return np.repeat(a[None], 3, axis=0)
+
+
+def load_hf_dinov3(repo: str):
+    """A DINOv3 model from Hugging Face (or a local folder), wrapped to return one pooled vector per image."""
+    transformers = require("transformers", "requirements-images.txt")
+    try:
+        model = transformers.AutoModel.from_pretrained(repo)
+    except OSError as exc:
+        raise SystemExit(
+            f"Could not load DINOv3 '{repo}' ({str(exc).splitlines()[0]}).\n"
+            f"1) Open https://huggingface.co/{repo} and accept the DINOv3 licence\n"
+            "2) Run: huggingface-cli login   (or set HF_TOKEN)\n"
+            "3) DINOv3 needs transformers >= 4.56: ./scripts/setup_mac.sh --images") from exc
+    return PooledHF(model)
+
+
+def _pooled_hf_class():
+    torch = require("torch", "requirements-images.txt")
+
+    class _PooledHF(torch.nn.Module):
+        """Wraps a transformers vision model: images -> pooled embedding (CLS token after the final norm)."""
+
+        def __init__(self, model):
+            super().__init__()
+            self.model = model
+            cfg = model.config
+            self.dim = getattr(cfg, "hidden_size", None) or cfg.hidden_sizes[-1]
+
+        def forward(self, x):
+            out = self.model(pixel_values=x)
+            pooled = getattr(out, "pooler_output", None)
+            return pooled if pooled is not None else out.last_hidden_state[:, 0]
+
+    return _PooledHF
+
+
+def PooledHF(model):  # noqa: N802 - factory so torch is only imported when needed
+    return _pooled_hf_class()(model)
 
 
 def pick_device(pref: str = "auto"):
@@ -63,31 +142,23 @@ def load_backbone(name: str, image_size: int):
         res = model.load_state_dict(state, strict=False)
         log.info("RETFound loaded (missing=%d, unexpected=%d keys)", len(res.missing_keys), len(res.unexpected_keys))
         return model
+    if dinov3_repo(name):
+        return load_hf_dinov3(dinov3_repo(name))
     if name.startswith("timm:"):
         return timm.create_model(name.split(":", 1)[1], pretrained=True, num_classes=0)
     raise SystemExit(f"Unknown backbone '{name}'")
 
 
-def embed_images(files: list[str], backbone: str, image_size: int, batch_size: int, device_pref: str) -> np.ndarray:
+def embed_images(files: list[str], backbone: str, image_size: int, batch_size: int, device_pref: str,
+                 model=None) -> np.ndarray:
+    """Pooled embedding of every image. Pass `model` to embed with an already loaded (e.g. fine-tuned) network."""
     torch = require("torch", "requirements-images.txt")
-    from PIL import Image
 
     device = pick_device(device_pref)
     log.info("Embedding %d images with %s on %s", len(files), backbone, device)
-    model = load_backbone(backbone, image_size).eval().to(device)
-    mean = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1).to(device)
-    std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1).to(device)
-
-    def load(p):
-        im = Image.open(p)
-        if im.mode in ("I", "I;16", "I;16B", "F"):  # 16-bit / float scans: rescale to 0-1 ourselves
-            a = np.asarray(im, dtype=np.float32)
-            a = (a - a.min()) / (np.ptp(a) + 1e-6)
-            im = Image.fromarray((a * 255).astype(np.uint8))
-        im = im.convert("L").resize((image_size, image_size), Image.BILINEAR)
-        a = np.asarray(im, dtype=np.float32) / 255.0
-        return np.repeat(a[None], 3, axis=0)  # grey OCT -> 3 channels
-
+    model = (model if model is not None else load_backbone(backbone, image_size)).eval().to(device)
+    mean = torch.tensor(IMAGENET_MEAN).view(1, 3, 1, 1).to(device)
+    std = torch.tensor(IMAGENET_STD).view(1, 3, 1, 1).to(device)
     feats = []
     try:
         from tqdm import tqdm
@@ -96,10 +167,21 @@ def embed_images(files: list[str], backbone: str, image_size: int, batch_size: i
         batches = range(0, len(files), batch_size)
     with torch.no_grad():
         for i in batches:
-            x = torch.from_numpy(np.stack([load(p) for p in files[i:i + batch_size]])).to(device)
+            x = torch.from_numpy(np.stack([load_oct(p, image_size) for p in files[i:i + batch_size]])).to(device)
             x = (x - mean) / std
             feats.append(model(x).float().cpu().numpy())
     return np.concatenate(feats, axis=0)
+
+
+def save_visit_embeddings(ctx: Ctx, idx: pd.DataFrame, X: np.ndarray, label: str, fname: str) -> int:
+    """Average image embeddings per eye-visit and write them in the format the analysis steps read."""
+    df = pd.DataFrame(X)
+    df["eye_uid"], df["visit_num"] = idx["eye_uid"].to_numpy(dtype=object), idx["visit_num"].to_numpy()
+    pooled = df.groupby(["eye_uid", "visit_num"]).mean()
+    np.savez_compressed(ctx.processed / fname, X=pooled.values.astype(np.float32),
+                        eye_uid=np.array([str(k[0]) for k in pooled.index]),
+                        visit_num=np.array([k[1] for k in pooled.index]), backbone=label)
+    return len(pooled)
 
 
 def run(ctx: Ctx) -> dict:
@@ -110,15 +192,11 @@ def run(ctx: Ctx) -> dict:
                          "See its warning above and docs/DATA.md (or set images.root in config.yaml).")
     X = embed_images(idx["file"].tolist(), ecfg["backbone"], int(ecfg["image_size"]), int(ecfg["batch_size"]),
                      ecfg.get("device", "auto"))
-    np.savez_compressed(ctx.interim / "image_embeddings.npz", X=X, files=idx["file"].values)
-    df = pd.DataFrame(X)
-    df["eye_uid"], df["visit_num"] = idx["eye_uid"].values, idx["visit_num"].values
-    pooled = df.groupby(["eye_uid", "visit_num"]).mean()
-    np.savez_compressed(ctx.processed / "visit_embeddings.npz", X=pooled.values.astype(np.float32),
-                        eye_uid=np.array([k[0] for k in pooled.index]),
-                        visit_num=np.array([k[1] for k in pooled.index]), backbone=ecfg["backbone"])
-    info = {"backbone": ecfg["backbone"], "n_images": int(len(X)), "dim": int(X.shape[1]),
-            "n_eye_visits": int(len(pooled))}
+    fname = features_file(ecfg)
+    np.savez_compressed(ctx.interim / fname.replace("visit_", "image_", 1), X=X, files=idx["file"].to_numpy(dtype=object))
+    n = save_visit_embeddings(ctx, idx, X, ecfg["backbone"], fname)
+    info = {"backbone": ecfg["backbone"], "n_images": int(len(X)), "dim": int(X.shape[1]), "n_eye_visits": n,
+            "features_file": fname}
     write_json(info, ctx.results / "embeddings_report.json")
-    log.info("Saved %d eye-visit embeddings of dimension %d", len(pooled), X.shape[1])
+    log.info("Saved %d eye-visit embeddings of dimension %d to %s", n, X.shape[1], fname)
     return info
