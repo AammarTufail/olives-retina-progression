@@ -1,0 +1,20 @@
+{
+  "model": "dinov3_vits16",
+  "strategy": "lora",
+  "epochs": 10,
+  "batch_size": 32,
+  "lr": 0.0001,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1.0,
+  "folds": 5,
+  "image_size": 224,
+  "last_n_blocks": 4,
+  "lora_r": 16,
+  "patience": 3,
+  "val_fraction": 0.15,
+  "feature_kind": "embedding",
+  "quick": false,
+  "device": "auto",
+  "num_workers": 0,
+  "save_models": false
+}

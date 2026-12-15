@@ -1,0 +1,26 @@
+23:47:40 | INFO    | Settings: {'model': 'dinov3_vitb16', 'strategy': 'linear_probe', 'epochs': 15, 'batch_size': 32, 'lr': 0.0001, 'weight_decay': 0.05, 'warmup_epochs': 1.0, 'folds': 5, 'image_size': 224, 'last_n_blocks': 4, 'lora_r': 16, 'patience': 4, 'val_fraction': 0.15, 'feature_kind': 'probs', 'quick': False, 'device': 'auto', 'num_workers': 0, 'save_models': False}
+23:47:40 | INFO    | ──── DINOv3 fine-tuning: dinov3_vitb16 / linear_probe ────
+23:47:40 | INFO    | Biomarker table: 9408 labelled B-scans, 96 eyes, 87 patients, 16 biomarkers
+23:47:40 | INFO    | Re-rooted 4782 image paths in image_index.csv to data/interim/images
+23:47:40 | INFO    | All 9408 requested images already extracted in data/interim/images
+23:47:40 | INFO    | Using cached frozen features bio_embeddings_dinov3_vitb16.npz
+23:47:40 | INFO    | Using cached frozen features image_embeddings_dinov3_vitb16.npz
+23:47:44 | INFO    | linear probe fold 1/5 done
+23:47:47 | INFO    | linear probe fold 2/5 done
+23:47:50 | INFO    | linear probe fold 3/5 done
+23:47:53 | INFO    | linear probe fold 4/5 done
+23:47:56 | INFO    | linear probe fold 5/5 done
+23:47:57 | INFO    | Out-of-fold macro AUROC 0.748 over 16 biomarkers (0.3 min)
+23:47:57 | INFO    | Downstream analysis with dinov3/features/visit_embeddings_dinov3_vitb16_linear_probe_probs.npz → dinov3/results/dinov3_vitb16_linear_probe_probs
+23:47:57 | INFO    | QC: 96 eyes, median 17 visits/eye, 0.1% missing BCVA
+23:47:57 | INFO    | QC: trial predictable from baseline features with balanced accuracy 0.91
+23:47:57 | INFO    | PCA on 16 features: 5 components explain 60% of variance
+23:47:58 | INFO    | PCA on 16 features: 5 components explain 60% of variance
+23:47:59 | INFO    | Population ΔBCVA slope: 0.17 letters/visit (95% CI 0.09 to 0.24)
+23:47:59 | INFO    | Held-out MAE – no change 7.50 | M0 7.11 | M1 6.91
+23:47:59 | INFO    | PCA on 16 features: 5 components explain 60% of variance
+23:48:01 | INFO    | Chose k=5 (silhouette 0.28, bootstrap ARI 0.67)
+23:48:01 | INFO    | Strata differ in later BCVA slope? Kruskal–Wallis p = 2.5e-07
+23:48:01 | INFO    | Report written: dinov3/results/dinov3_vitb16_linear_probe_probs/report.html
+23:48:01 | INFO    | Biomarker macro AUROC (out-of-fold): 0.748
+23:48:01 | INFO    | Done in 0.4 min. Results: dinov3/results

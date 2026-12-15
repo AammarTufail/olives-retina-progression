@@ -1,0 +1,97 @@
+{
+  "feature_source": "image embeddings (dinov3_vits16 lora on biomarkers, out-of-fold embedding, 384-d)",
+  "n_eyes": 96,
+  "selection": [
+    {
+      "k": 2,
+      "silhouette": 0.1755862683057785,
+      "gmm_bic": 1426.5955817583845,
+      "ari_stability": 0.2456959159020089,
+      "smallest_cluster": 44
+    },
+    {
+      "k": 3,
+      "silhouette": 0.19554488360881805,
+      "gmm_bic": 1472.2952214159277,
+      "ari_stability": 0.33867623001418345,
+      "smallest_cluster": 28
+    },
+    {
+      "k": 4,
+      "silhouette": 0.23437738418579102,
+      "gmm_bic": 1529.7214846086272,
+      "ari_stability": 0.47782612807963487,
+      "smallest_cluster": 17
+    },
+    {
+      "k": 5,
+      "silhouette": 0.254073828458786,
+      "gmm_bic": 1606.4367187485925,
+      "ari_stability": 0.5550151264518297,
+      "smallest_cluster": 15
+    }
+  ],
+  "chosen_k": 4,
+  "sizes": {
+    "0": 24,
+    "1": 25,
+    "2": 17,
+    "3": 30
+  },
+  "slope_by_stratum": {
+    "0": {
+      "median": 0.33565739244353177,
+      "iqr": [
+        0.19836725084557855,
+        0.45733802814974234
+      ],
+      "n": 24
+    },
+    "1": {
+      "median": 0.046904566846739285,
+      "iqr": [
+        -0.08722550969783978,
+        0.2490093508802072
+      ],
+      "n": 25
+    },
+    "2": {
+      "median": 0.2579981502865864,
+      "iqr": [
+        0.13811493183314766,
+        0.39173545493803297
+      ],
+      "n": 17
+    },
+    "3": {
+      "median": 0.01875913698521926,
+      "iqr": [
+        -0.11781447021448108,
+        0.06335881631487467
+      ],
+      "n": 30
+    }
+  },
+  "kruskal_wallis": {
+    "H": 38.37891815746917,
+    "p": 2.349707579005926e-08
+  },
+  "stratum_x_time": {
+    "time:C(stratum)[T.1]": {
+      "estimate": -0.2601865462432023,
+      "p": 0.011141804303471786
+    },
+    "time:C(stratum)[T.2]": {
+      "estimate": -0.10054233247616945,
+      "p": 0.38560749463920274
+    },
+    "time:C(stratum)[T.3]": {
+      "estimate": -0.3975102357388439,
+      "p": 6.340098718369839e-05
+    }
+  },
+  "stratum_x_time_model": {
+    "structure": "random intercept + slope",
+    "notes": []
+  }
+}

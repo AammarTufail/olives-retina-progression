@@ -1,0 +1,100 @@
+{
+  "feature_source": "image embeddings (dinov3_vitb16 (frozen), 768-d)",
+  "n_eyes": 96,
+  "selection": [
+    {
+      "k": 2,
+      "silhouette": 0.17281265556812286,
+      "gmm_bic": 1446.0217902544782,
+      "ari_stability": 0.26789392952758667,
+      "smallest_cluster": 38
+    },
+    {
+      "k": 3,
+      "silhouette": 0.1743791103363037,
+      "gmm_bic": 1521.1692753710058,
+      "ari_stability": 0.28990801710560016,
+      "smallest_cluster": 30
+    },
+    {
+      "k": 4,
+      "silhouette": 0.19811993837356567,
+      "gmm_bic": 1521.5125002336272,
+      "ari_stability": 0.3385709867715432,
+      "smallest_cluster": 16
+    },
+    {
+      "k": 5,
+      "silhouette": 0.21818137168884277,
+      "gmm_bic": 1576.367504881405,
+      "ari_stability": 0.46175061207657625,
+      "smallest_cluster": 13
+    }
+  ],
+  "chosen_k": 4,
+  "sizes": {
+    "0": 18,
+    "1": 31,
+    "2": 31,
+    "3": 16
+  },
+  "slope_by_stratum": {
+    "0": {
+      "median": 0.37278996219868404,
+      "iqr": [
+        0.225098327954123,
+        0.5211465882520123
+      ],
+      "n": 18
+    },
+    "1": {
+      "median": -0.0026110529599268194,
+      "iqr": [
+        -0.08401252968484785,
+        0.07799471505180464
+      ],
+      "n": 31
+    },
+    "2": {
+      "median": 0.15160903264730047,
+      "iqr": [
+        0.06465693049307146,
+        0.248887321270301
+      ],
+      "n": 31
+    },
+    "3": {
+      "median": 0.17101548030264876,
+      "iqr": [
+        0.07525962726587862,
+        0.36868061897817955
+      ],
+      "n": 16
+    }
+  },
+  "kruskal_wallis": {
+    "H": 26.856307216032974,
+    "p": 6.3101803239714986e-06
+  },
+  "stratum_x_time": {
+    "time:C(stratum)[T.1]": {
+      "estimate": -0.33707044127861674,
+      "p": 0.002271324468748746
+    },
+    "time:C(stratum)[T.2]": {
+      "estimate": -0.1653968684416223,
+      "p": 0.13675995082504933
+    },
+    "time:C(stratum)[T.3]": {
+      "estimate": -0.1690719263802704,
+      "p": 0.20203557276366635
+    }
+  },
+  "stratum_x_time_model": {
+    "structure": "random intercept + slope",
+    "notes": [
+      "not converged: random intercept + slope / lbfgs (Gradient optimization failed, |grad| = 142.091199)",
+      "converged with random intercept + slope / bfgs"
+    ]
+  }
+}

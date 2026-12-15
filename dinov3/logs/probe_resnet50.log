@@ -1,0 +1,27 @@
+23:46:46 | INFO    | Settings: {'model': 'resnet50', 'strategy': 'linear_probe', 'epochs': 15, 'batch_size': 32, 'lr': 0.0001, 'weight_decay': 0.05, 'warmup_epochs': 1.0, 'folds': 5, 'image_size': 224, 'last_n_blocks': 4, 'lora_r': 16, 'patience': 4, 'val_fraction': 0.15, 'feature_kind': 'probs', 'quick': False, 'device': 'auto', 'num_workers': 0, 'save_models': False}
+23:46:46 | INFO    | ──── DINOv3 fine-tuning: resnet50 / linear_probe ────
+23:46:46 | INFO    | Biomarker table: 9408 labelled B-scans, 96 eyes, 87 patients, 16 biomarkers
+23:46:46 | INFO    | Re-rooted 4782 image paths in image_index.csv to data/interim/images
+23:46:46 | INFO    | All 9408 requested images already extracted in data/interim/images
+23:46:46 | INFO    | Using cached frozen features bio_embeddings_resnet50.npz
+23:46:46 | INFO    | Using cached frozen features image_embeddings_resnet50.npz
+23:46:54 | INFO    | linear probe fold 1/5 done
+23:47:02 | INFO    | linear probe fold 2/5 done
+23:47:08 | INFO    | linear probe fold 3/5 done
+23:47:15 | INFO    | linear probe fold 4/5 done
+23:47:21 | INFO    | linear probe fold 5/5 done
+23:47:21 | INFO    | Out-of-fold macro AUROC 0.662 over 16 biomarkers (0.6 min)
+23:47:22 | INFO    | Downstream analysis with dinov3/features/visit_embeddings_resnet50_linear_probe_probs.npz → dinov3/results/resnet50_linear_probe_probs
+23:47:22 | INFO    | QC: 96 eyes, median 17 visits/eye, 0.1% missing BCVA
+23:47:22 | INFO    | QC: trial predictable from baseline features with balanced accuracy 0.87
+23:47:22 | INFO    | PCA on 16 features: 5 components explain 56% of variance
+23:47:23 | INFO    | PCA on 16 features: 5 components explain 59% of variance
+23:47:23 | INFO    | Population ΔBCVA slope: 0.16 letters/visit (95% CI 0.09 to 0.23)
+23:47:23 | INFO    | Held-out MAE – no change 7.50 | M0 7.11 | M1 7.30
+23:47:23 | INFO    | PCA on 16 features: 5 components explain 56% of variance
+23:47:25 | INFO    | Stratum × time model: random intercept + slope (converged with random intercept + slope / bfgs)
+23:47:26 | INFO    | Chose k=2 (silhouette 0.19, bootstrap ARI 0.19)
+23:47:26 | INFO    | Strata differ in later BCVA slope? Kruskal–Wallis p = 1.85e-09
+23:47:26 | INFO    | Report written: dinov3/results/resnet50_linear_probe_probs/report.html
+23:47:26 | INFO    | Biomarker macro AUROC (out-of-fold): 0.662
+23:47:26 | INFO    | Done in 0.7 min. Results: dinov3/results

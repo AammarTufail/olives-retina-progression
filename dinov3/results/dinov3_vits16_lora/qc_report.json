@@ -1,0 +1,21 @@
+{
+  "n_eye_visits": 1594,
+  "n_eyes": 96,
+  "n_patients": 87,
+  "missing_bcva_pct": 0.06273525721455457,
+  "missing_cst_pct": 0.06273525721455457,
+  "visits_per_eye": {
+    "median": 17.0,
+    "min": 3,
+    "max": 27
+  },
+  "eyes_with_single_visit": 0,
+  "bcva_out_of_range_0_100": 0,
+  "duplicate_eye_visits": 0,
+  "two_eyes_per_patient": 9,
+  "time_unit": "visits",
+  "visit_to_visit_jumps_over_15_letters": 11,
+  "feature_source": "image embeddings (dinov3_vits16 lora on biomarkers, out-of-fold embedding, 384-d)",
+  "trial_probe_balanced_accuracy": 0.9660714285714285,
+  "trial_probe_note": "Features strongly encode the trial/site; adjust for trial in models and interpret clusters with care."
+}

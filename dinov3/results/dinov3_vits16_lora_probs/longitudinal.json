@@ -1,0 +1,163 @@
+{
+  "feature_source": "image embeddings (dinov3_vits16 lora on biomarkers, out-of-fold probs, 16-d)",
+  "time_unit": "visits",
+  "n_eyes": 96,
+  "n_followup_visits": 1497,
+  "outcome": "\u0394BCVA from baseline (ETDRS letters)",
+  "model_comparison": {
+    "M0_aic": 8501.945047627654,
+    "M1_aic": 8495.678409583594,
+    "lr_stat": 26.266638044060528,
+    "df": 10,
+    "lr_p": 0.003397648221056202,
+    "random_effects": {
+      "M0": "random intercept + slope",
+      "M1": "random intercept + slope"
+    }
+  },
+  "final_model": {
+    "structure": "random intercept + slope",
+    "fixed_effects": [
+      {
+        "term": "Intercept",
+        "estimate": 5.842605363869897,
+        "se": 1.6408379812194918,
+        "ci_low": 2.6266220162142835,
+        "ci_high": 9.058588711525509,
+        "p": 0.0003698043178116346
+      },
+      {
+        "term": "C(trial)[T.TREX_DME]",
+        "estimate": -1.0546703835932487,
+        "se": 2.6072651255329733,
+        "ci_low": -6.164816127785179,
+        "ci_high": 4.055475360598682,
+        "p": 0.6858361558314673
+      },
+      {
+        "term": "time",
+        "estimate": 0.17085490125837036,
+        "se": 0.03737281164445488,
+        "ci_low": 0.09760553643423965,
+        "ci_high": 0.24410426608250108,
+        "p": 4.839304194657215e-06
+      },
+      {
+        "term": "baseline_c",
+        "estimate": -0.3549410385593177,
+        "se": 0.08049680977805032,
+        "ci_low": -0.512711886594668,
+        "ci_high": -0.1971701905239674,
+        "p": 1.0366689044777469e-05
+      },
+      {
+        "term": "pc1",
+        "estimate": -0.151409371498794,
+        "se": 1.1380961303678283,
+        "ci_low": -2.3820367979641395,
+        "ci_high": 2.0792180549665513,
+        "p": 0.8941637876087101
+      },
+      {
+        "term": "pc2",
+        "estimate": 0.727755826693989,
+        "se": 0.6498692613951909,
+        "ci_low": -0.5459645203002312,
+        "ci_high": 2.001476173688209,
+        "p": 0.2627778624419739
+      },
+      {
+        "term": "pc3",
+        "estimate": -0.7351325730767414,
+        "se": 0.7640033337628679,
+        "ci_low": -2.232551591320497,
+        "ci_high": 0.762286445167014,
+        "p": 0.33594351866251193
+      },
+      {
+        "term": "pc4",
+        "estimate": -0.732111474607964,
+        "se": 0.7103234858889922,
+        "ci_low": -2.124319924323334,
+        "ci_high": 0.660096975107406,
+        "p": 0.3026940342029488
+      },
+      {
+        "term": "pc5",
+        "estimate": -0.05642088496129915,
+        "se": 0.6375102895131491,
+        "ci_low": -1.3059180921807743,
+        "ci_high": 1.1930763222581762,
+        "p": 0.9294777579910927
+      },
+      {
+        "term": "time:pc1",
+        "estimate": 0.17925153127306762,
+        "se": 0.03901008534006295,
+        "ci_low": 0.10279316897271029,
+        "ci_high": 0.25570989357342494,
+        "p": 4.327392067475505e-06
+      },
+      {
+        "term": "time:pc2",
+        "estimate": -0.00865832703267264,
+        "se": 0.03793569463685189,
+        "ci_low": -0.08301092224941162,
+        "ci_high": 0.06569426818406635,
+        "p": 0.8194620417043651
+      },
+      {
+        "term": "time:pc3",
+        "estimate": 0.015356813556099344,
+        "se": 0.03993291438137945,
+        "ci_low": -0.06291026042912595,
+        "ci_high": 0.09362388754132464,
+        "p": 0.7005595004894696
+      },
+      {
+        "term": "time:pc4",
+        "estimate": -0.011259723507503677,
+        "se": 0.04543505958583013,
+        "ci_low": -0.10031080393116207,
+        "ci_high": 0.07779135691615471,
+        "p": 0.8042735598646199
+      },
+      {
+        "term": "time:pc5",
+        "estimate": 0.03242070007034967,
+        "se": 0.03894895203999239,
+        "ci_low": -0.04391784316361329,
+        "ci_high": 0.10875924330431262,
+        "p": 0.40518910718229606
+      }
+    ],
+    "notes": [
+      "converged with random intercept + slope / bfgs",
+      "not converged: random intercept + slope / lbfgs (Gradient optimization failed, |grad| = 136.234396)",
+      "not converged: random intercept + slope / lbfgs (Gradient optimization failed, |grad| = 177.148702)"
+    ],
+    "pca_variance_explained": 0.814060628414154,
+    "random_slope_sd": 0.2790638906651396
+  },
+  "population_slope": {
+    "estimate": 0.17085490125837036,
+    "ci_low": 0.09760553643423965,
+    "ci_high": 0.24410426608250108,
+    "p": 4.839304194657215e-06
+  },
+  "held_out": {
+    "n_train_eyes": 71,
+    "n_test_eyes": 25,
+    "n_test_patients": 22,
+    "mae": {
+      "no change": 7.5049751243781095,
+      "M0 clinical": 7.112325942148069,
+      "M1 clinical + features": 7.502861560261478
+    },
+    "rmse": {
+      "no change": 9.412202305454658,
+      "M0 clinical": 10.285044497707778,
+      "M1 clinical + features": 11.377257344473701
+    }
+  }
+}

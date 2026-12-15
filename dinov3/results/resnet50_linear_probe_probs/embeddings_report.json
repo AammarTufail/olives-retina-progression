@@ -1,0 +1,7 @@
+{
+  "backbone": "resnet50 linear_probe on biomarkers, out-of-fold probs",
+  "n_images": 1594,
+  "dim": 16,
+  "n_eye_visits": 1594,
+  "features_file": "dinov3/features/visit_embeddings_resnet50_linear_probe_probs.npz"
+}

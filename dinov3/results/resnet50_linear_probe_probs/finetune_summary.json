@@ -1,0 +1,9 @@
+{
+  "run": "resnet50_linear_probe_probs",
+  "minutes": 0.6,
+  "macro_auroc": 0.662396218361842,
+  "macro_ap": 0.34285358779747244,
+  "n_bscans": 9408,
+  "features_file": "dinov3/features/visit_embeddings_resnet50_linear_probe_probs.npz",
+  "feature_dim": 16
+}

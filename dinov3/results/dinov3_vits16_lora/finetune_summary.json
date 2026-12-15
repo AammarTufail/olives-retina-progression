@@ -1,0 +1,9 @@
+{
+  "run": "dinov3_vits16_lora",
+  "minutes": 109.4,
+  "macro_auroc": 0.8282947028552093,
+  "macro_ap": 0.42982398809189115,
+  "n_bscans": 9408,
+  "features_file": "dinov3/features/visit_embeddings_dinov3_vits16_lora.npz",
+  "feature_dim": 384
+}

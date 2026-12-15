@@ -1,0 +1,43 @@
+{
+  "columns_used": {
+    "path": "File_Path",
+    "patient": "Patient_ID",
+    "eye": "Eye_ID",
+    "bcva": "BCVA",
+    "cst": "CST",
+    "visit": null,
+    "scan": null
+  },
+  "rows": 78185,
+  "rows_parsed": 78185,
+  "visit_parse_rate": 1.0,
+  "biomarkers": [
+    "bm_atrophy___thinning_of_retinal_layers",
+    "bm_disruption_of_ez",
+    "bm_dril",
+    "bm_ir_hemorrhages",
+    "bm_ir_hrf",
+    "bm_partially_attached_vitreous_face",
+    "bm_fully_attached_vitreous_face",
+    "bm_preretinal_tissue_hemorrhage",
+    "bm_vitreous_debris",
+    "bm_vmt",
+    "bm_drt_me",
+    "bm_fluid__irf",
+    "bm_fluid__srf",
+    "bm_disruption_of_rpe",
+    "bm_ped__serous",
+    "bm_shrm"
+  ],
+  "main_table": "Clinical_Data_Images.xlsx",
+  "biomarker_table": "Biomarker_Clinical_Data_Images.csv",
+  "time_unit": "visits",
+  "n_images": 78185,
+  "n_eye_visits": 1594,
+  "n_eyes": 96,
+  "n_patients": 87,
+  "trials": {
+    "PRIME": 40,
+    "TREX_DME": 56
+  }
+}

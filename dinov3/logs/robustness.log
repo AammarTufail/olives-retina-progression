@@ -1,0 +1,89 @@
+01:33:45 | INFO    | ── clinical_labels: baseline clinical features (bm_atrophy___thinning_of_retinal_layers, bm_disruption_of_ez, bm_dril, bm_ir_hemorrhages, bm_ir_hrf, bm_partially_attached_vitreous_face…)
+01:33:45 | INFO    | PCA on 17 features: 5 components explain 59% of variance
+01:33:46 | INFO    | PCA on 17 features: 5 components explain 59% of variance
+01:33:46 | INFO    | PCA on 17 features: 5 components explain 57% of variance
+01:33:47 | INFO    | PCA on 17 features: 5 components explain 62% of variance
+01:33:47 | INFO    | PCA on 17 features: 5 components explain 61% of variance
+01:33:47 | INFO    |    p: A 0.01 | B 0.55 | C 0.33 | D 0.68 | held-out MAE M0 6.99 → M1 6.95
+01:33:47 | INFO    | ── resnet50: image embeddings (resnet50, 2048-d)
+01:33:47 | INFO    | PCA on 2048 features: 5 components explain 25% of variance
+01:33:48 | INFO    | PCA on 2048 features: 5 components explain 25% of variance
+01:33:48 | INFO    | PCA on 2048 features: 5 components explain 23% of variance
+01:33:49 | INFO    | PCA on 2048 features: 5 components explain 27% of variance
+01:33:49 | INFO    | PCA on 2048 features: 5 components explain 28% of variance
+01:33:49 | INFO    |    p: A 0.00048 | B 0.2 | C 0.18 | D 0.19 | held-out MAE M0 6.99 → M1 6.80
+01:33:49 | INFO    | ── dinov3_vitb16_frozen: image embeddings (dinov3_vitb16 (frozen), 768-d)
+01:33:49 | INFO    | PCA on 768 features: 5 components explain 41% of variance
+01:33:50 | INFO    | PCA on 768 features: 5 components explain 41% of variance
+01:33:50 | INFO    | PCA on 768 features: 5 components explain 38% of variance
+01:33:50 | INFO    | PCA on 768 features: 5 components explain 44% of variance
+01:33:51 | INFO    | PCA on 768 features: 5 components explain 42% of variance
+01:33:51 | INFO    |    p: A 0.00022 | B 0.24 | C 0.27 | D 0.38 | held-out MAE M0 6.99 → M1 6.94
+01:33:51 | INFO    | ── dinov3_vitb16_linear_probe_probs: image embeddings (dinov3_vitb16 linear_probe on biomarkers, out-of-fold probs, 16-d)
+01:33:51 | INFO    | PCA on 16 features: 5 components explain 60% of variance
+01:33:51 | INFO    | PCA on 16 features: 5 components explain 60% of variance
+01:33:52 | INFO    | PCA on 16 features: 5 components explain 54% of variance
+01:33:52 | INFO    | PCA on 16 features: 5 components explain 58% of variance
+01:33:52 | INFO    | PCA on 16 features: 5 components explain 60% of variance
+01:33:53 | INFO    |    p: A 0.00064 | B 0.31 | C 0.3 | D 0.06 | held-out MAE M0 6.99 → M1 6.99
+01:33:53 | INFO    | ── dinov3_vitl16_frozen: image embeddings (dinov3_vitl16 (frozen), 1024-d)
+01:33:53 | INFO    | PCA on 1024 features: 5 components explain 44% of variance
+01:33:53 | INFO    | PCA on 1024 features: 5 components explain 44% of variance
+01:33:54 | INFO    | PCA on 1024 features: 5 components explain 41% of variance
+01:33:54 | INFO    | PCA on 1024 features: 5 components explain 45% of variance
+01:33:54 | INFO    | PCA on 1024 features: 5 components explain 45% of variance
+01:33:54 | INFO    |    p: A 0.001 | B 0.12 | C 0.093 | D 0.22 | held-out MAE M0 6.99 → M1 6.74
+01:33:54 | INFO    | ── dinov3_vitl16_linear_probe_probs: image embeddings (dinov3_vitl16 linear_probe on biomarkers, out-of-fold probs, 16-d)
+01:33:54 | INFO    | PCA on 16 features: 5 components explain 61% of variance
+01:33:55 | INFO    | PCA on 16 features: 5 components explain 61% of variance
+01:33:55 | INFO    | PCA on 16 features: 5 components explain 56% of variance
+01:33:56 | INFO    | PCA on 16 features: 5 components explain 59% of variance
+01:33:56 | INFO    | PCA on 16 features: 5 components explain 63% of variance
+01:33:56 | INFO    |    p: A 8.1e-05 | B 0.21 | C 0.4 | D 0.09 | held-out MAE M0 6.99 → M1 7.43
+01:33:56 | INFO    | ── dinov3_vits16_frozen: image embeddings (dinov3_vits16 (frozen), 384-d)
+01:33:56 | INFO    | PCA on 384 features: 5 components explain 41% of variance
+01:33:57 | INFO    | PCA on 384 features: 5 components explain 41% of variance
+01:33:57 | INFO    | PCA on 384 features: 5 components explain 36% of variance
+01:33:57 | INFO    | PCA on 384 features: 5 components explain 42% of variance
+01:33:58 | INFO    | PCA on 384 features: 5 components explain 42% of variance
+01:33:58 | INFO    |    p: A 0.00021 | B 0.23 | C 0.18 | D 0.25 | held-out MAE M0 6.99 → M1 6.88
+01:33:58 | INFO    | ── dinov3_vits16_linear_probe_probs: image embeddings (dinov3_vits16 linear_probe on biomarkers, out-of-fold probs, 16-d)
+01:33:58 | INFO    | PCA on 16 features: 5 components explain 63% of variance
+01:33:58 | INFO    | PCA on 16 features: 5 components explain 63% of variance
+01:33:59 | INFO    | PCA on 16 features: 5 components explain 58% of variance
+01:33:59 | INFO    | PCA on 16 features: 5 components explain 62% of variance
+01:33:59 | INFO    | PCA on 16 features: 5 components explain 62% of variance
+01:33:59 | INFO    |    p: A 0.0078 | B 0.63 | C 0.33 | D 0.84 | held-out MAE M0 6.99 → M1 7.17
+01:33:59 | INFO    | ── dinov3_vits16_lora: image embeddings (dinov3_vits16 lora on biomarkers, out-of-fold embedding, 384-d)
+01:33:59 | INFO    | PCA on 384 features: 5 components explain 37% of variance
+01:34:00 | INFO    | PCA on 384 features: 5 components explain 37% of variance
+01:34:00 | INFO    | PCA on 384 features: 5 components explain 32% of variance
+01:34:01 | INFO    | PCA on 384 features: 5 components explain 39% of variance
+01:34:01 | INFO    | PCA on 384 features: 5 components explain 39% of variance
+01:34:01 | INFO    |    p: A 4.9e-05 | B 0.17 | C 0.089 | D 0.11 | held-out MAE M0 6.99 → M1 7.02
+01:34:01 | INFO    | ── dinov3_vits16_lora_probs: image embeddings (dinov3_vits16 lora on biomarkers, out-of-fold probs, 16-d)
+01:34:01 | INFO    | PCA on 16 features: 5 components explain 81% of variance
+01:34:01 | INFO    | PCA on 16 features: 5 components explain 81% of variance
+01:34:02 | INFO    | PCA on 16 features: 5 components explain 77% of variance
+01:34:02 | INFO    | PCA on 16 features: 5 components explain 78% of variance
+01:34:02 | INFO    | PCA on 16 features: 5 components explain 82% of variance
+01:34:03 | INFO    |    p: A 0.0034 | B 0.5 | C 0.42 | D 0.6 | held-out MAE M0 6.99 → M1 7.35
+01:34:03 | INFO    | ── resnet50_linear_probe_probs: image embeddings (resnet50 linear_probe on biomarkers, out-of-fold probs, 16-d)
+01:34:03 | INFO    | PCA on 16 features: 5 components explain 56% of variance
+01:34:03 | INFO    | PCA on 16 features: 5 components explain 56% of variance
+01:34:03 | INFO    | PCA on 16 features: 5 components explain 52% of variance
+01:34:04 | INFO    | PCA on 16 features: 5 components explain 57% of variance
+01:34:04 | INFO    | PCA on 16 features: 5 components explain 59% of variance
+01:34:04 | INFO    |    p: A 0.0017 | B 0.52 | C 0.55 | D 1 | held-out MAE M0 6.99 → M1 7.12
+                             run  A_original_p  B_trial_x_time_p  C_trial_centred_p  D_trex_only_p  MAE_M0_trialxtime  MAE_M1_trialxtime
+                 clinical_labels        0.0101            0.5520             0.3328         0.6792             6.9921             6.9472
+                        resnet50        0.0005            0.1962             0.1823         0.1930             6.9921             6.7954
+            dinov3_vitb16_frozen        0.0002            0.2447             0.2705         0.3791             6.9921             6.9438
+dinov3_vitb16_linear_probe_probs        0.0006            0.3126             0.3006         0.0603             6.9921             6.9921
+            dinov3_vitl16_frozen        0.0010            0.1158             0.0928         0.2191             6.9921             6.7353
+dinov3_vitl16_linear_probe_probs        0.0001            0.2130             0.3959         0.0899             6.9921             7.4296
+            dinov3_vits16_frozen        0.0002            0.2277             0.1841         0.2480             6.9921             6.8785
+dinov3_vits16_linear_probe_probs        0.0078            0.6318             0.3314         0.8359             6.9921             7.1679
+              dinov3_vits16_lora        0.0000            0.1721             0.0895         0.1059             6.9921             7.0199
+        dinov3_vits16_lora_probs        0.0034            0.5005             0.4219         0.6005             6.9921             7.3517
+     resnet50_linear_probe_probs        0.0017            0.5182             0.5505         1.0000             6.9921             7.1180

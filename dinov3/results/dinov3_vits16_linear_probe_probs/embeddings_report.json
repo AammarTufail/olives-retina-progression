@@ -1,0 +1,7 @@
+{
+  "backbone": "dinov3_vits16 linear_probe on biomarkers, out-of-fold probs",
+  "n_images": 1594,
+  "dim": 16,
+  "n_eye_visits": 1594,
+  "features_file": "dinov3/features/visit_embeddings_dinov3_vits16_linear_probe_probs.npz"
+}

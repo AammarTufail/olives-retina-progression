@@ -11,7 +11,5 @@ results/*
 !results/.gitkeep
 *.part
 # DINOv3: large caches, features and per-run outputs stay local; figures + summary tables are tracked
+# DINOv3: per-scan embedding cache (179 MB, regenerable) stays local; results, features and logs are committed
 dinov3/cache/
-dinov3/features/
-dinov3/results/
-dinov3/logs/

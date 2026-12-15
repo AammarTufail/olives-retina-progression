@@ -1,0 +1,16 @@
+01:33:11 | INFO    | Settings: {'model': 'dinov3_vitb16', 'strategy': 'lora', 'epochs': 15, 'batch_size': 32, 'lr': 0.0001, 'weight_decay': 0.05, 'warmup_epochs': 1.0, 'folds': 5, 'image_size': 224, 'last_n_blocks': 4, 'lora_r': 16, 'patience': 4, 'val_fraction': 0.15, 'feature_kind': 'embedding', 'quick': False, 'device': 'auto', 'num_workers': 0, 'save_models': False}
+01:33:11 | INFO    | Comparison saved to dinov3/results/comparison.csv
+01:33:11 | INFO    | Done in 0.0 min. Results: dinov3/results
+
+                             run                                                    features  dim  biomarker macro AUROC (OOF)  trial probe  slope  LR p (M1 vs M0)  MAE no change  MAE M0  MAE M1  k  silhouette  bootstrap ARI  KW p
+                   main pipeline                                                    resnet50 2048                          NaN        0.945  0.161            0.843          7.505   7.112   6.772  4       0.199          0.373   0.0
+            dinov3_vitb16_frozen                                      dinov3_vitb16 (frozen)  768                          NaN        0.893  0.164            0.000          7.505   7.112   6.884  4       0.198          0.339   0.0
+dinov3_vitb16_linear_probe_probs dinov3_vitb16 linear_probe on biomarkers, out-of-fold probs   16                        0.748        0.911  0.167            0.001          7.505   7.112   6.909  5       0.275          0.670   0.0
+            dinov3_vitl16_frozen                                      dinov3_vitl16 (frozen) 1024                          NaN        0.914  0.161            0.001          7.505   7.112   6.797  4       0.191          0.379   0.0
+dinov3_vitl16_linear_probe_probs dinov3_vitl16 linear_probe on biomarkers, out-of-fold probs   16                        0.740        0.898  0.162            0.000          7.505   7.112   7.814  2       0.184          0.239   0.0
+            dinov3_vits16_frozen                                      dinov3_vits16 (frozen)  384                          NaN        0.945  0.165            0.000          7.505   7.112   6.919  4       0.202          0.416   0.0
+dinov3_vits16_linear_probe_probs dinov3_vits16 linear_probe on biomarkers, out-of-fold probs   16                        0.761        0.916  0.159            0.008          7.505   7.112   7.236  4       0.243          0.574   0.0
+              dinov3_vits16_lora     dinov3_vits16 lora on biomarkers, out-of-fold embedding  384                        0.828        0.966  0.155            0.000          7.505   7.112   7.003  4       0.234          0.478   0.0
+        dinov3_vits16_lora_probs         dinov3_vits16 lora on biomarkers, out-of-fold probs   16                        0.828        0.907  0.171            0.003          7.505   7.112   7.503  4       0.260          0.485   0.0
+                 resnet50_frozen                                 resnet50 (frozen, ImageNet) 2048                          NaN        0.945  0.161            0.000          7.505   7.112   6.772  4       0.199          0.373   0.0
+     resnet50_linear_probe_probs      resnet50 linear_probe on biomarkers, out-of-fold probs   16                        0.662        0.871  0.159            0.002          7.505   7.112   7.297  2       0.186          0.190   0.0

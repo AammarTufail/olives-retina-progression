@@ -31,6 +31,9 @@ done
 if [ "${1:-}" != fast ]; then
   run "lora_dinov3_vits16" finetune --model dinov3_vits16 --strategy lora --epochs 10 --patience 3 --batch-size 32
 fi
-# 4. Comparison table + figures for the README
+# 4. Comparison table, robustness of the LR test, figures for the README
 run compare compare
-say "Figures"; "$PY" dinov3/make_figures.py --model dinov3_vitl16 2>&1 | tee dinov3/logs/figures.log
+say "Robustness"; "$PY" dinov3/robustness.py 2>&1 | tee dinov3/logs/robustness.log
+say "Figures"; "$PY" dinov3/make_figures.py --model dinov3_vits16 2>&1 | tee dinov3/logs/figures.log
+say "Workflow page"; "$PY" dinov3/make_workflow_html.py
+say "Portable paths"; "$PY" dinov3/scrub_paths.py   # committed outputs carry no machine-specific paths

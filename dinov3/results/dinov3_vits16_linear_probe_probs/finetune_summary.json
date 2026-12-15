@@ -1,0 +1,9 @@
+{
+  "run": "dinov3_vits16_linear_probe_probs",
+  "minutes": 0.1,
+  "macro_auroc": 0.7607834421382087,
+  "macro_ap": 0.4099668128260491,
+  "n_bscans": 9408,
+  "features_file": "dinov3/features/visit_embeddings_dinov3_vits16_linear_probe_probs.npz",
+  "feature_dim": 16
+}

@@ -1,0 +1,100 @@
+{
+  "feature_source": "image embeddings (dinov3_vitl16 (frozen), 1024-d)",
+  "n_eyes": 96,
+  "selection": [
+    {
+      "k": 2,
+      "silhouette": 0.15131862461566925,
+      "gmm_bic": 1480.6861274126813,
+      "ari_stability": 0.11936693405684796,
+      "smallest_cluster": 44
+    },
+    {
+      "k": 3,
+      "silhouette": 0.18035461008548737,
+      "gmm_bic": 1519.6619511522558,
+      "ari_stability": 0.25078197993153906,
+      "smallest_cluster": 26
+    },
+    {
+      "k": 4,
+      "silhouette": 0.19096004962921143,
+      "gmm_bic": 1553.5339846086272,
+      "ari_stability": 0.3786383736128293,
+      "smallest_cluster": 17
+    },
+    {
+      "k": 5,
+      "silhouette": 0.2202298641204834,
+      "gmm_bic": 1621.91022949078,
+      "ari_stability": 0.5080508062844757,
+      "smallest_cluster": 9
+    }
+  ],
+  "chosen_k": 4,
+  "sizes": {
+    "0": 11,
+    "1": 26,
+    "2": 22,
+    "3": 37
+  },
+  "slope_by_stratum": {
+    "0": {
+      "median": 0.3684319496295859,
+      "iqr": [
+        0.10529073653001829,
+        0.5047701571230193
+      ],
+      "n": 11
+    },
+    "1": {
+      "median": 0.07959721627424367,
+      "iqr": [
+        -4.843000292179683e-05,
+        0.29421118597738294
+      ],
+      "n": 26
+    },
+    "2": {
+      "median": 0.3191231945802482,
+      "iqr": [
+        0.14318671505408137,
+        0.4972140272714601
+      ],
+      "n": 22
+    },
+    "3": {
+      "median": 0.040832086211500696,
+      "iqr": [
+        -0.09800372743812491,
+        0.1618667722388489
+      ],
+      "n": 37
+    }
+  },
+  "kruskal_wallis": {
+    "H": 19.533855389525513,
+    "p": 0.0002120041550962136
+  },
+  "stratum_x_time": {
+    "time:C(stratum)[T.1]": {
+      "estimate": -0.14950888579726895,
+      "p": 0.3097535588365723
+    },
+    "time:C(stratum)[T.2]": {
+      "estimate": 0.045321662635264756,
+      "p": 0.7561458150419127
+    },
+    "time:C(stratum)[T.3]": {
+      "estimate": -0.2581332689132024,
+      "p": 0.061111519366981955
+    }
+  },
+  "stratum_x_time_model": {
+    "structure": "random intercept + slope",
+    "notes": [
+      "not converged: random intercept + slope / lbfgs (The Hessian matrix at the estimated parameter values is not positive definite.)",
+      "converged with random intercept + slope / bfgs"
+    ]
+  }
+}

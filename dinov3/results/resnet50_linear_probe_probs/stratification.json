@@ -1,0 +1,74 @@
+{
+  "feature_source": "image embeddings (resnet50 linear_probe on biomarkers, out-of-fold probs, 16-d)",
+  "n_eyes": 96,
+  "selection": [
+    {
+      "k": 2,
+      "silhouette": 0.18591304123401642,
+      "gmm_bic": 1364.8809821490095,
+      "ari_stability": 0.18976289716520006,
+      "smallest_cluster": 41
+    },
+    {
+      "k": 3,
+      "silhouette": 0.2044038325548172,
+      "gmm_bic": 1345.2238713182714,
+      "ari_stability": 0.3544115876535565,
+      "smallest_cluster": 6
+    },
+    {
+      "k": 4,
+      "silhouette": 0.1825912445783615,
+      "gmm_bic": 1374.0602297258147,
+      "ari_stability": 0.45105845490248386,
+      "smallest_cluster": 1
+    },
+    {
+      "k": 5,
+      "silhouette": 0.22620518505573273,
+      "gmm_bic": 1350.3510864243738,
+      "ari_stability": 0.49465070026905045,
+      "smallest_cluster": 1
+    }
+  ],
+  "chosen_k": 2,
+  "sizes": {
+    "0": 41,
+    "1": 55
+  },
+  "slope_by_stratum": {
+    "0": {
+      "median": -0.012193951986632742,
+      "iqr": [
+        -0.13181581177424168,
+        0.06686518593893956
+      ],
+      "n": 41
+    },
+    "1": {
+      "median": 0.2790577715225918,
+      "iqr": [
+        0.1451767264144091,
+        0.3706687492422022
+      ],
+      "n": 55
+    }
+  },
+  "kruskal_wallis": {
+    "H": 36.12767504057416,
+    "p": 1.8480355390689645e-09
+  },
+  "stratum_x_time": {
+    "time:C(stratum)[T.1]": {
+      "estimate": 0.2850690307614972,
+      "p": 0.0001888804865350113
+    }
+  },
+  "stratum_x_time_model": {
+    "structure": "random intercept + slope",
+    "notes": [
+      "not converged: random intercept + slope / lbfgs (Gradient optimization failed, |grad| = 144.562306)",
+      "converged with random intercept + slope / bfgs"
+    ]
+  }
+}

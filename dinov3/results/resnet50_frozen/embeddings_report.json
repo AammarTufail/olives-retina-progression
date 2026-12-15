@@ -1,0 +1,7 @@
+{
+  "backbone": "resnet50 (frozen, ImageNet)",
+  "n_images": 1594,
+  "dim": 2048,
+  "n_eye_visits": 1594,
+  "features_file": "visit_embeddings.npz"
+}

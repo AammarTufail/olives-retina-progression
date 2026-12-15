@@ -1,0 +1,135 @@
+23:43:35 | INFO    | Settings: {'model': 'dinov3_vits16', 'strategy': 'lora', 'epochs': 10, 'batch_size': 32, 'lr': 0.0001, 'weight_decay': 0.05, 'warmup_epochs': 1.0, 'folds': 5, 'image_size': 224, 'last_n_blocks': 4, 'lora_r': 16, 'patience': 3, 'val_fraction': 0.15, 'feature_kind': 'embedding', 'quick': False, 'device': 'auto', 'num_workers': 0, 'save_models': False}
+23:43:35 | INFO    | ──── DINOv3 fine-tuning: dinov3_vits16 / lora ────
+23:43:35 | INFO    | Biomarker table: 9408 labelled B-scans, 96 eyes, 87 patients, 16 biomarkers
+23:43:35 | INFO    | Re-rooted 4782 image paths in image_index.csv to data/interim/images
+23:43:35 | INFO    | All 9408 requested images already extracted in data/interim/images
+23:43:36 | INFO    | Fine-tuning dinov3_vits16 (lora) on mps, 5 folds x up to 10 epochs
+23:43:36 | INFO    | fold 1/5: train 6272 B-scans (59 patients), validate 1078, test 2058
+23:43:37 | INFO    | HTTP Request: GET https://huggingface.co/api/models/facebook/dinov3-vits16-pretrain-lvd1689m "HTTP/1.1 200 OK"
+23:43:37 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/adapter_config.json "HTTP/1.1 401 Unauthorized"
+23:43:38 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/config.json "HTTP/1.1 401 Unauthorized"
+23:43:38 | WARNING | Official DINOv3 repo facebook/dinov3-vits16-pretrain-lvd1689m not accessible (You are trying to access a gated repo.); using timm's copy of the same weights: vit_small_patch16_dinov3.lvd1689m
+23:43:39 | INFO    | Loading pretrained weights from Hugging Face hub (timm/vit_small_patch16_dinov3.lvd1689m)
+23:43:39 | INFO    | HTTP Request: HEAD https://huggingface.co/timm/vit_small_patch16_dinov3.lvd1689m/resolve/main/model.safetensors "HTTP/1.1 200 OK"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+23:43:39 | WARNING | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+23:43:39 | INFO    | [timm/vit_small_patch16_dinov3.lvd1689m] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+23:43:39 | INFO    | Loaded DINOv3 from timm: vit_small_patch16_dinov3.lvd1689m (384-d)
+W1214 23:43:39.690000 34423 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+23:43:39 | INFO    | dinov3_vits16 / lora: 0.30M of 21.9M parameters trainable
+23:46:26 | INFO    | fold 0 epoch 1/10: loss 0.8013, validation macro AUROC 0.757 (166 s)
+23:48:52 | INFO    | fold 0 epoch 2/10: loss 0.5366, validation macro AUROC 0.815 (146 s)
+23:51:10 | INFO    | fold 0 epoch 3/10: loss 0.4320, validation macro AUROC 0.842 (138 s)
+23:53:23 | INFO    | fold 0 epoch 4/10: loss 0.3748, validation macro AUROC 0.855 (132 s)
+23:55:35 | INFO    | fold 0 epoch 5/10: loss 0.3413, validation macro AUROC 0.861 (132 s)
+23:57:48 | INFO    | fold 0 epoch 6/10: loss 0.3158, validation macro AUROC 0.863 (133 s)
+23:59:59 | INFO    | fold 0 epoch 7/10: loss 0.2993, validation macro AUROC 0.865 (132 s)
+00:02:11 | INFO    | fold 0 epoch 8/10: loss 0.2923, validation macro AUROC 0.866 (132 s)
+00:04:23 | INFO    | fold 0 epoch 9/10: loss 0.2851, validation macro AUROC 0.867 (132 s)
+00:06:34 | INFO    | fold 0 epoch 10/10: loss 0.2818, validation macro AUROC 0.867 (131 s)
+00:07:01 | INFO    | fold 2/5: train 6370 B-scans (59 patients), validate 1176, test 1862
+00:07:02 | INFO    | HTTP Request: GET https://huggingface.co/api/models/facebook/dinov3-vits16-pretrain-lvd1689m "HTTP/1.1 200 OK"
+00:07:02 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/adapter_config.json "HTTP/1.1 401 Unauthorized"
+00:07:02 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/config.json "HTTP/1.1 401 Unauthorized"
+00:07:02 | WARNING | Official DINOv3 repo facebook/dinov3-vits16-pretrain-lvd1689m not accessible (You are trying to access a gated repo.); using timm's copy of the same weights: vit_small_patch16_dinov3.lvd1689m
+00:07:02 | INFO    | Loading pretrained weights from Hugging Face hub (timm/vit_small_patch16_dinov3.lvd1689m)
+00:07:02 | INFO    | HTTP Request: HEAD https://huggingface.co/timm/vit_small_patch16_dinov3.lvd1689m/resolve/main/model.safetensors "HTTP/1.1 200 OK"
+00:07:02 | INFO    | [timm/vit_small_patch16_dinov3.lvd1689m] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+00:07:02 | INFO    | Loaded DINOv3 from timm: vit_small_patch16_dinov3.lvd1689m (384-d)
+00:07:02 | INFO    | dinov3_vits16 / lora: 0.30M of 21.9M parameters trainable
+00:09:23 | INFO    | fold 1 epoch 1/10: loss 0.8135, validation macro AUROC 0.723 (140 s)
+00:11:35 | INFO    | fold 1 epoch 2/10: loss 0.5637, validation macro AUROC 0.756 (132 s)
+00:13:48 | INFO    | fold 1 epoch 3/10: loss 0.4496, validation macro AUROC 0.781 (133 s)
+00:16:01 | INFO    | fold 1 epoch 4/10: loss 0.3912, validation macro AUROC 0.803 (133 s)
+00:18:15 | INFO    | fold 1 epoch 5/10: loss 0.3578, validation macro AUROC 0.813 (134 s)
+00:20:24 | INFO    | fold 1 epoch 6/10: loss 0.3399, validation macro AUROC 0.825 (129 s)
+00:22:28 | INFO    | fold 1 epoch 7/10: loss 0.3236, validation macro AUROC 0.826 (124 s)
+00:24:31 | INFO    | fold 1 epoch 8/10: loss 0.3127, validation macro AUROC 0.828 (124 s)
+00:26:35 | INFO    | fold 1 epoch 9/10: loss 0.3080, validation macro AUROC 0.830 (124 s)
+00:28:40 | INFO    | fold 1 epoch 10/10: loss 0.3035, validation macro AUROC 0.831 (124 s)
+00:29:02 | INFO    | fold 3/5: train 6468 B-scans (60 patients), validate 1078, test 1862
+00:29:02 | INFO    | HTTP Request: GET https://huggingface.co/api/models/facebook/dinov3-vits16-pretrain-lvd1689m "HTTP/1.1 200 OK"
+00:29:03 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/adapter_config.json "HTTP/1.1 401 Unauthorized"
+00:29:03 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/config.json "HTTP/1.1 401 Unauthorized"
+00:29:03 | WARNING | Official DINOv3 repo facebook/dinov3-vits16-pretrain-lvd1689m not accessible (You are trying to access a gated repo.); using timm's copy of the same weights: vit_small_patch16_dinov3.lvd1689m
+00:29:03 | INFO    | Loading pretrained weights from Hugging Face hub (timm/vit_small_patch16_dinov3.lvd1689m)
+00:29:03 | INFO    | HTTP Request: HEAD https://huggingface.co/timm/vit_small_patch16_dinov3.lvd1689m/resolve/main/model.safetensors "HTTP/1.1 200 OK"
+00:29:03 | INFO    | [timm/vit_small_patch16_dinov3.lvd1689m] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+00:29:03 | INFO    | Loaded DINOv3 from timm: vit_small_patch16_dinov3.lvd1689m (384-d)
+00:29:03 | INFO    | dinov3_vits16 / lora: 0.30M of 21.9M parameters trainable
+00:31:10 | INFO    | fold 2 epoch 1/10: loss 0.8148, validation macro AUROC 0.688 (127 s)
+00:33:13 | INFO    | fold 2 epoch 2/10: loss 0.5656, validation macro AUROC 0.743 (123 s)
+00:35:16 | INFO    | fold 2 epoch 3/10: loss 0.4506, validation macro AUROC 0.782 (124 s)
+00:37:19 | INFO    | fold 2 epoch 4/10: loss 0.3883, validation macro AUROC 0.802 (123 s)
+00:39:23 | INFO    | fold 2 epoch 5/10: loss 0.3518, validation macro AUROC 0.812 (123 s)
+00:41:26 | INFO    | fold 2 epoch 6/10: loss 0.3326, validation macro AUROC 0.819 (124 s)
+00:43:29 | INFO    | fold 2 epoch 7/10: loss 0.3152, validation macro AUROC 0.826 (123 s)
+00:45:33 | INFO    | fold 2 epoch 8/10: loss 0.3076, validation macro AUROC 0.824 (124 s)
+00:47:37 | INFO    | fold 2 epoch 9/10: loss 0.3020, validation macro AUROC 0.826 (124 s)
+00:49:40 | INFO    | fold 2 epoch 10/10: loss 0.2979, validation macro AUROC 0.826 (123 s)
+00:50:02 | INFO    | fold 4/5: train 6762 B-scans (60 patients), validate 980, test 1666
+00:50:03 | INFO    | HTTP Request: GET https://huggingface.co/api/models/facebook/dinov3-vits16-pretrain-lvd1689m "HTTP/1.1 200 OK"
+00:50:03 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/adapter_config.json "HTTP/1.1 401 Unauthorized"
+00:50:03 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/config.json "HTTP/1.1 401 Unauthorized"
+00:50:03 | WARNING | Official DINOv3 repo facebook/dinov3-vits16-pretrain-lvd1689m not accessible (You are trying to access a gated repo.); using timm's copy of the same weights: vit_small_patch16_dinov3.lvd1689m
+00:50:03 | INFO    | Loading pretrained weights from Hugging Face hub (timm/vit_small_patch16_dinov3.lvd1689m)
+00:50:03 | INFO    | HTTP Request: HEAD https://huggingface.co/timm/vit_small_patch16_dinov3.lvd1689m/resolve/main/model.safetensors "HTTP/1.1 200 OK"
+00:50:03 | INFO    | [timm/vit_small_patch16_dinov3.lvd1689m] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+00:50:03 | INFO    | Loaded DINOv3 from timm: vit_small_patch16_dinov3.lvd1689m (384-d)
+00:50:03 | INFO    | dinov3_vits16 / lora: 0.30M of 21.9M parameters trainable
+00:52:13 | INFO    | fold 3 epoch 1/10: loss 0.8196, validation macro AUROC 0.756 (130 s)
+00:54:22 | INFO    | fold 3 epoch 2/10: loss 0.5582, validation macro AUROC 0.803 (129 s)
+00:56:32 | INFO    | fold 3 epoch 3/10: loss 0.4498, validation macro AUROC 0.849 (130 s)
+00:58:42 | INFO    | fold 3 epoch 4/10: loss 0.3906, validation macro AUROC 0.866 (130 s)
+01:00:52 | INFO    | fold 3 epoch 5/10: loss 0.3628, validation macro AUROC 0.871 (130 s)
+01:03:02 | INFO    | fold 3 epoch 6/10: loss 0.3388, validation macro AUROC 0.873 (131 s)
+01:05:12 | INFO    | fold 3 epoch 7/10: loss 0.3238, validation macro AUROC 0.877 (130 s)
+01:07:22 | INFO    | fold 3 epoch 8/10: loss 0.3179, validation macro AUROC 0.876 (129 s)
+01:09:32 | INFO    | fold 3 epoch 9/10: loss 0.3128, validation macro AUROC 0.877 (131 s)
+01:11:41 | INFO    | fold 3 epoch 10/10: loss 0.3090, validation macro AUROC 0.878 (129 s)
+01:12:01 | INFO    | fold 5/5: train 6468 B-scans (60 patients), validate 980, test 1960
+01:12:01 | INFO    | HTTP Request: GET https://huggingface.co/api/models/facebook/dinov3-vits16-pretrain-lvd1689m "HTTP/1.1 200 OK"
+01:12:01 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/adapter_config.json "HTTP/1.1 401 Unauthorized"
+01:12:01 | INFO    | HTTP Request: HEAD https://huggingface.co/facebook/dinov3-vits16-pretrain-lvd1689m/resolve/114c1379950215c8b35dfcd4e90a5c251dde0d32/config.json "HTTP/1.1 401 Unauthorized"
+01:12:01 | WARNING | Official DINOv3 repo facebook/dinov3-vits16-pretrain-lvd1689m not accessible (You are trying to access a gated repo.); using timm's copy of the same weights: vit_small_patch16_dinov3.lvd1689m
+01:12:01 | INFO    | Loading pretrained weights from Hugging Face hub (timm/vit_small_patch16_dinov3.lvd1689m)
+01:12:01 | INFO    | HTTP Request: HEAD https://huggingface.co/timm/vit_small_patch16_dinov3.lvd1689m/resolve/main/model.safetensors "HTTP/1.1 200 OK"
+01:12:01 | INFO    | [timm/vit_small_patch16_dinov3.lvd1689m] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+01:12:01 | INFO    | Loaded DINOv3 from timm: vit_small_patch16_dinov3.lvd1689m (384-d)
+01:12:03 | INFO    | dinov3_vits16 / lora: 0.30M of 21.9M parameters trainable
+01:14:07 | INFO    | fold 4 epoch 1/10: loss 0.8193, validation macro AUROC 0.666 (124 s)
+01:16:10 | INFO    | fold 4 epoch 2/10: loss 0.5518, validation macro AUROC 0.720 (123 s)
+01:18:14 | INFO    | fold 4 epoch 3/10: loss 0.4475, validation macro AUROC 0.722 (124 s)
+01:20:17 | INFO    | fold 4 epoch 4/10: loss 0.3860, validation macro AUROC 0.744 (123 s)
+01:22:21 | INFO    | fold 4 epoch 5/10: loss 0.3531, validation macro AUROC 0.753 (123 s)
+01:24:23 | INFO    | fold 4 epoch 6/10: loss 0.3348, validation macro AUROC 0.759 (123 s)
+01:26:26 | INFO    | fold 4 epoch 7/10: loss 0.3186, validation macro AUROC 0.764 (123 s)
+01:28:31 | INFO    | fold 4 epoch 8/10: loss 0.3045, validation macro AUROC 0.772 (124 s)
+01:30:34 | INFO    | fold 4 epoch 9/10: loss 0.3009, validation macro AUROC 0.771 (124 s)
+01:32:38 | INFO    | fold 4 epoch 10/10: loss 0.2992, validation macro AUROC 0.771 (124 s)
+01:33:01 | INFO    | Out-of-fold macro AUROC 0.828 over 16 biomarkers (109.4 min)
+01:33:02 | INFO    | Downstream analysis with dinov3/features/visit_embeddings_dinov3_vits16_lora.npz → dinov3/results/dinov3_vits16_lora
+01:33:02 | INFO    | QC: 96 eyes, median 17 visits/eye, 0.1% missing BCVA
+01:33:02 | INFO    | QC: trial predictable from baseline features with balanced accuracy 0.97
+01:33:02 | INFO    | PCA on 384 features: 5 components explain 37% of variance
+01:33:03 | INFO    | PCA on 384 features: 5 components explain 39% of variance
+01:33:04 | INFO    | Population ΔBCVA slope: 0.16 letters/visit (95% CI 0.09 to 0.23)
+01:33:04 | INFO    | Held-out MAE – no change 7.50 | M0 7.11 | M1 7.00
+01:33:04 | INFO    | PCA on 384 features: 5 components explain 37% of variance
+01:33:05 | INFO    | Chose k=4 (silhouette 0.23, bootstrap ARI 0.48)
+01:33:05 | INFO    | Strata differ in later BCVA slope? Kruskal–Wallis p = 2.35e-08
+01:33:05 | INFO    | Report written: dinov3/results/dinov3_vits16_lora/report.html
+01:33:05 | INFO    | Downstream analysis with dinov3/features/visit_embeddings_dinov3_vits16_lora_probs.npz → dinov3/results/dinov3_vits16_lora_probs
+01:33:05 | INFO    | QC: 96 eyes, median 17 visits/eye, 0.1% missing BCVA
+01:33:05 | INFO    | QC: trial predictable from baseline features with balanced accuracy 0.91
+01:33:05 | INFO    | PCA on 16 features: 5 components explain 81% of variance
+01:33:06 | INFO    | PCA on 16 features: 5 components explain 82% of variance
+01:33:07 | INFO    | Population ΔBCVA slope: 0.17 letters/visit (95% CI 0.10 to 0.24)
+01:33:07 | INFO    | Held-out MAE – no change 7.50 | M0 7.11 | M1 7.50
+01:33:07 | INFO    | PCA on 16 features: 5 components explain 81% of variance
+01:33:08 | INFO    | Stratum × time model: random intercept + slope (converged with random intercept + slope / bfgs)
+01:33:08 | INFO    | Chose k=4 (silhouette 0.26, bootstrap ARI 0.48)
+01:33:08 | INFO    | Strata differ in later BCVA slope? Kruskal–Wallis p = 5.62e-06
+01:33:08 | INFO    | Report written: dinov3/results/dinov3_vits16_lora_probs/report.html
+01:33:08 | INFO    | Biomarker macro AUROC (out-of-fold): 0.828
+01:33:08 | INFO    | Done in 109.6 min. Results: dinov3/results

@@ -16,7 +16,7 @@ It runs end-to-end on **macOS (Apple Silicon GPU via MPS)**, **Linux (CUDA or CP
 
 ### DINOv3 results (run locally on an Apple M4 MacBook)
 
-**→ Full write-up with all figures: [dinov3/README.md](dinov3/README.md)**
+**→ Full write-up with all figures: [dinov3/README.md](dinov3/README.md)**  ·  step-by-step workflow page: [dinov3/workflow.html](dinov3/workflow.html) (self-contained, open in a browser)
 
 - **Frozen DINOv3 understands OCT far better than ImageNet ResNet-50:** 15 expert-labelled biomarkers detected on held-out patients with macro AUROC **0.761 vs 0.662** (linear probe, 5-fold CV by patient, 9,408 B-scans); better on 13 of 15 biomarkers, e.g. intraretinal fluid 0.92 vs 0.84, subretinal fluid 0.93 vs 0.84. LoRA fine-tuning of 0.3 M parameters (110 min on the M4) lifts it to **0.833**, better than ResNet-50 on all 15.
 - **No OCT training needed for anatomy:** DINOv3 patch features already separate the retinal layers and oedema.
@@ -357,3 +357,7 @@ olives-retina-progression/
 ## 9. Data & citation
 
 OLIVES: Prabhushankar M., Kokilepersaud K., Logan Y., Trejo Corona S., AlRegib G., Wykoff C. *OLIVES Dataset: Ophthalmic Labels for Investigating Visual Eye Semantics.* NeurIPS 2022 Datasets and Benchmarks. Data: doi:10.5281/zenodo.7105232, licence **CC BY 4.0**. Code in this repository: MIT.
+
+DINOv3 (used in [dinov3/](dinov3/README.md)): Siméoni O., Vo H.V., Seitzer M., Baldassarre F., Oquab M., Jose C., Khalidov V., Szafraniec M., Yi S., Ramamonjisoa M., Massa F., Haziza D., Wehrstedt L., Wang J., Darcet T., Moutakanni T., Sentana L., Roberts C., Vedaldi A., Tolan J., Brandt J., Couprie C., Mairal J., Jégou H., Labatut P., Bojanowski P. *DINOv3.* 2025. [arXiv:2508.10104](https://arxiv.org/abs/2508.10104). Weights under the DINOv3 licence.
+
+Source trials: PRIME, Yu H.J. *et al.*, Am J Ophthalmol 2021;226:126–136, [doi:10.1016/j.ajo.2021.01.024](https://doi.org/10.1016/j.ajo.2021.01.024); TREX-DME, Payne J.F. *et al.*, Ophthalmology 2017;124(1):74–81, [doi:10.1016/j.ophtha.2016.09.021](https://doi.org/10.1016/j.ophtha.2016.09.021). BibTeX for OLIVES and DINOv3: [dinov3/README.md#references](dinov3/README.md#references).
