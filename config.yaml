@@ -7,6 +7,7 @@ seed: 42
 paths:
   data: data            # demo mode writes to data/demo instead
   results: results      # demo mode writes to results/demo instead
+  dinov3: dinov3        # separate DINOv3 project: results/, figures/, cache/, features/ (reads the shared data/raw)
 
 zenodo:
   record_id: "7105232"                    # OLIVES dataset (CC BY 4.0)

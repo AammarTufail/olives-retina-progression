@@ -18,7 +18,7 @@ Strategies
     lora          low-rank adapters on the attention projections + head (default; best value per hour)
     full          train everything (slowest, most memory)
 
-Outputs (per run, in results/dinov3/<model>_<strategy>/)
+Outputs (per run, in dinov3/results/<model>_<strategy>/; demo mode: results/demo/dinov3/)
     settings.json, history.csv, metrics_by_fold.csv, metrics_overall.csv, oof_predictions.csv,
     a features file in data/processed/, and a complete pipeline report (qc, longitudinal, strata, report.html)
 
@@ -42,7 +42,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from .columns import detect_columns, parse_paths
 from .steps import s02_labels, s03_images, s04_embeddings
-from .utils import Ctx, log, read_json, require, set_seed, write_json
+from .utils import ROOT, Ctx, log, read_json, require, set_seed, write_json
 
 STRATEGIES = ("linear_probe", "last_blocks", "lora", "full")
 
@@ -88,13 +88,41 @@ def safe_name(text: str) -> str:
 
 
 def run_name(s: FTSettings) -> str:
-    return f"{safe_name(s.model)}_{s.strategy}" + ("_quick" if s.quick else "")
+    return (f"{safe_name(s.model)}_{s.strategy}" + ("_probs" if s.feature_kind == "probs" else "")
+            + ("_quick" if s.quick else ""))
+
+
+def dinov3_home(ctx: Ctx) -> Path | None:
+    """The separate DINOv3 project folder (config paths.dinov3, default dinov3/), or None in demo mode,
+    where everything stays under the demo data/results folders (used by the tests)."""
+    if ctx.mode == "demo" or not ctx.cfg.get("paths", {}).get("dinov3"):
+        return None
+    home = Path(ctx.cfg["paths"]["dinov3"])
+    return home if home.is_absolute() else ROOT / home
+
+
+def _dir(p: Path) -> Path:
+    p.mkdir(parents=True, exist_ok=True)
+    return p
 
 
 def dinov3_root(ctx: Ctx) -> Path:
-    p = ctx.results / "dinov3"
-    p.mkdir(parents=True, exist_ok=True)
-    return p
+    """Where every DINOv3 run writes its results: dinov3/results/ (demo: results/demo/dinov3/)."""
+    home = dinov3_home(ctx)
+    return _dir(home / "results" if home else ctx.results / "dinov3")
+
+
+def cache_dir(ctx: Ctx) -> Path:
+    """Frozen-feature caches: dinov3/cache/ (demo: data/demo/interim/)."""
+    home = dinov3_home(ctx)
+    return _dir(home / "cache" if home else ctx.interim)
+
+
+def features_path(ctx: Ctx, fname: str) -> str:
+    """Per-visit features for the mixed models: dinov3/features/<fname> as an absolute path, which the
+    pipeline steps accept as embeddings.features_file (ctx.processed / absolute path = absolute path)."""
+    home = dinov3_home(ctx)
+    return str(_dir(home / "features") / fname) if home else fname
 
 
 # ------------------------------------------------------------------------------------------------
@@ -127,6 +155,26 @@ def load_biomarker_table(ctx: Ctx) -> tuple[pd.DataFrame, list[str]]:
     return out, names
 
 
+def rebase_image_paths(ctx: Ctx, files: pd.Series) -> pd.Series:
+    """image_index.csv stores absolute paths; if the project was moved or copied from another machine, point
+    paths under .../data/interim/images/ at this checkout's data/interim/images/ (only when that file exists)."""
+    here = ctx.interim / "images"
+    marker = "/interim/images/"
+
+    def fix(f):
+        f = str(f)
+        if Path(f).exists() or marker not in f:
+            return f
+        alt = here / f.split(marker, 1)[1]
+        return str(alt) if alt.exists() else f
+
+    out = files.map(fix)
+    moved = int((out != files.astype(str)).sum())
+    if moved:
+        log.info("Re-rooted %d image paths in image_index.csv to %s", moved, here)
+    return out
+
+
 def load_pipeline_index(ctx: Ctx) -> pd.DataFrame:
     """The central B-scans the main pipeline embeds (data/interim/image_index.csv)."""
     path = ctx.interim / "image_index.csv"
@@ -134,6 +182,7 @@ def load_pipeline_index(ctx: Ctx) -> pd.DataFrame:
         raise SystemExit("data/interim/image_index.csv not found. Run the main pipeline first:\n"
                          "  ./scripts/run_mac.sh full   (or: python run_pipeline.py --mode full --steps download,labels,images)")
     idx = pd.read_csv(path)
+    idx["file"] = rebase_image_paths(ctx, idx["file"])
     idx["patient_id"] = idx["patient_id"].map(s02_labels._id)
     idx["eye_uid"] = idx["eye_uid"].astype(str)
     return idx
@@ -255,6 +304,20 @@ def build_model(s: FTSettings, n_labels: int):
     return net
 
 
+_IMG_CACHE: dict[tuple[str, int], np.ndarray] = {}
+
+
+def _cached_oct(path: str, size: int) -> np.ndarray:
+    """load_oct with an in-memory uint8 cache: every B-scan is decoded once per run, not once per epoch
+    (data loading runs in the main process on macOS, so decoding TIFFs every epoch would starve the GPU)."""
+    key = (path, size)
+    a = _IMG_CACHE.get(key)
+    if a is None:
+        a = (s04_embeddings.load_oct(path, size)[0] * 255).round().astype(np.uint8)
+        _IMG_CACHE[key] = a
+    return np.repeat(a[None].astype(np.float32) / 255.0, 3, axis=0)
+
+
 def make_loader(files, Y, s: FTSettings, train: bool):
     """DataLoader of normalised 3-channel B-scans; light augmentation (crop/scale, flip, brightness) for training."""
     torch = require("torch", "requirements-images.txt")
@@ -267,12 +330,14 @@ def make_loader(files, Y, s: FTSettings, train: bool):
     aug = T.Compose([T.RandomResizedCrop(size, scale=(0.8, 1.0), ratio=(0.9, 1.1), antialias=True),
                      T.RandomHorizontalFlip(), T.ColorJitter(brightness=0.2, contrast=0.2)]) if train else None
 
+    load_size = int(size * 1.15) if train else size
+
     class OCTSet(torch.utils.data.Dataset):
         def __len__(self):
             return len(files)
 
         def __getitem__(self, i):
-            x = torch.from_numpy(s04_embeddings.load_oct(files[i], int(size * 1.15) if train else size))
+            x = torch.from_numpy(_cached_oct(files[i], load_size))
             if aug is not None:
                 x = aug(x)
             return (x - mean) / std, torch.from_numpy(Y[i])
@@ -316,14 +381,14 @@ def train_fold(s: FTSettings, tr: pd.DataFrame, va: pd.DataFrame, names: list[st
     warm = int(s.warmup_epochs * len(dl_tr))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda i: (i + 1) / max(1, warm) if i < warm else 0.5 * (1 + math.cos(math.pi * (i - warm) / max(1, steps - warm))))
-    amp = device.type == "cuda"
+    amp = device.type in ("cuda", "mps")  # bf16 autocast: ~1.5x faster on Apple GPUs, ~2x on NVIDIA
     best, best_state, best_ep, history = -1.0, None, -1, []
     for ep in range(s.epochs):
         net.train()
         t0, tot, n = time.time(), 0.0, 0
         for x, y in dl_tr:
             x, y = x.to(device), y.to(device)
-            with (torch.autocast("cuda", dtype=torch.bfloat16) if amp else contextlib.nullcontext()):
+            with (torch.autocast(device.type, dtype=torch.bfloat16) if amp else contextlib.nullcontext()):
                 logits = net(x).float()
             mask = ~torch.isnan(y)
             loss = F.binary_cross_entropy_with_logits(logits, torch.nan_to_num(y), pos_weight=pos_weight, reduction="none")
@@ -365,7 +430,7 @@ def _empty_cache(device):
 # ------------------------------------------------------------------------------------------------
 def frozen_features(ctx: Ctx, model: str, files: list[str], cache: str) -> np.ndarray:
     """Frozen DINOv3 embeddings of `files`, cached in data/interim/<cache> (reused when the file list matches)."""
-    path = ctx.interim / cache
+    path = cache_dir(ctx) / cache
     if path.exists():
         z = np.load(path, allow_pickle=True)
         if list(z["files"]) == list(files) and str(z.get("backbone", "")) == model:
@@ -378,11 +443,11 @@ def frozen_features(ctx: Ctx, model: str, files: list[str], cache: str) -> np.nd
 
 
 def run_frozen(ctx: Ctx, model: str, downstream: bool = True) -> dict:
-    """Frozen DINOv3 features for the pipeline's central B-scans, then the full analysis in results/dinov3/<model>_frozen."""
+    """Frozen DINOv3 features for the pipeline's central B-scans, then the full analysis in dinov3/results/<model>_frozen."""
     idx = load_pipeline_index(ctx)
     name = safe_name(model)
     X = frozen_features(ctx, model, idx["file"].tolist(), f"image_embeddings_{name}.npz")
-    fname = f"visit_embeddings_{name}_frozen.npz"
+    fname = features_path(ctx, f"visit_embeddings_{name}_frozen.npz")
     s04_embeddings.save_visit_embeddings(ctx, idx, X, f"{model} (frozen)", fname)
     out = {"features_file": fname, "dim": int(X.shape[1])}
     if downstream:
@@ -407,6 +472,10 @@ def _linear_probe(ctx, s, bio, names, idx, folds):
         for j in range(len(names)):
             m = ~te & ~np.isnan(Y[:, j])
             if len(np.unique(Y[m, j])) < 2:
+                # one class only in the training patients (serous PED: all positives in one fold). No model is
+                # trained, so the metrics stay NaN for this fold; the downstream features get the training
+                # prevalence (a constant), otherwise every eye of this fold would be dropped from the mixed models
+                idx_probs[ti, j] = float(Y[m, j].mean()) if m.any() else 0.0
                 continue
             clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=3000, C=0.5, class_weight="balanced"))
             clf.fit(Xb[m], Y[m, j])
@@ -491,7 +560,7 @@ def finetune(ctx: Ctx, s: FTSettings, downstream: bool = True) -> dict:
 
     X = idx_probs if s.feature_kind == "probs" else idx_feats
     ok = ~np.isnan(X).any(axis=1)
-    fname = f"visit_embeddings_{run_name(s)}.npz"
+    fname = features_path(ctx, f"visit_embeddings_{run_name(s)}.npz")
     label = f"{s.model} {s.strategy} on biomarkers, out-of-fold {s.feature_kind}"
     s04_embeddings.save_visit_embeddings(ctx, idx[ok], X[ok], label, fname)
     summary = {"run": run_name(s), "minutes": round(minutes, 1), "macro_auroc": float(overall["auroc"].mean()),
@@ -501,6 +570,24 @@ def finetune(ctx: Ctx, s: FTSettings, downstream: bool = True) -> dict:
     log.info("Out-of-fold macro AUROC %.3f over %d biomarkers (%.1f min)", summary["macro_auroc"], len(names), minutes)
     if downstream:
         summary["downstream"] = run_downstream(ctx, fname, out_dir, label)
+    if s.strategy != "linear_probe" and idx_probs is not None:
+        # the same fold models also give the other feature kind: analyse it too, in its own folder
+        other = "embedding" if s.feature_kind == "probs" else "probs"
+        so = copy.copy(s)
+        so.feature_kind = other
+        Xo = idx_probs if other == "probs" else idx_feats
+        oko = ~np.isnan(Xo).any(axis=1)
+        fo = features_path(ctx, f"visit_embeddings_{run_name(so)}.npz")
+        lo = f"{s.model} {s.strategy} on biomarkers, out-of-fold {other}"
+        s04_embeddings.save_visit_embeddings(ctx, idx[oko], Xo[oko], lo, fo)
+        od = dinov3_root(ctx) / run_name(so)
+        od.mkdir(parents=True, exist_ok=True)
+        for f in ("settings.json", "metrics_by_fold.csv", "metrics_overall.csv", "history.csv", "oof_predictions.csv"):
+            shutil.copy(out_dir / f, od / f)
+        write_json({**summary, "run": run_name(so), "features_file": fo, "feature_dim": int(Xo.shape[1]),
+                    "downstream": None}, od / "finetune_summary.json")
+        if downstream:
+            summary["downstream_" + other] = run_downstream(ctx, fo, od, lo)
     return summary
 
 
@@ -555,7 +642,7 @@ def summarise(results: Path) -> dict:
 
 
 def compare(ctx: Ctx) -> pd.DataFrame:
-    """ResNet-50 main run vs every DINOv3 run under results/dinov3/, one row each; saved as comparison.csv/.md."""
+    """ResNet-50 main run vs every DINOv3 run under dinov3/results/, one row each; saved as comparison.csv/.md."""
     rows = []
     if (ctx.results / "longitudinal.json").exists():
         rows.append({"run": "main pipeline", **summarise(ctx.results)})

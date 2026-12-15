@@ -2,7 +2,8 @@
 """DINOv3 on OLIVES: frozen features, fine-tuning on the expert biomarker labels, comparison with ResNet-50.
 
 Runs on top of the main pipeline (needs `./scripts/run_mac.sh full` once: labels, images, results/).
-Every run writes to its own folder under results/dinov3/, so the main ResNet-50 results stay untouched.
+Every run writes to its own folder under dinov3/results/ (caches in dinov3/cache/, features in dinov3/features/),
+so the main ResNet-50 results stay untouched; the raw data in data/ is shared.
 
 Examples
   python run_finetune.py frozen   --model dinov3_vitb16                  # frozen features + full analysis

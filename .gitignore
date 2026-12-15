@@ -10,3 +10,8 @@ data/*
 results/*
 !results/.gitkeep
 *.part
+# DINOv3: large caches, features and per-run outputs stay local; figures + summary tables are tracked
+dinov3/cache/
+dinov3/features/
+dinov3/results/
+dinov3/logs/

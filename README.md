@@ -14,6 +14,17 @@ It runs end-to-end on **macOS (Apple Silicon GPU via MPS)**, **Linux (CUDA or CP
 | `labels` | Real OLIVES clinical labels (BCVA, CST, biomarkers)                   | 6 MB     | ~2 min                |
 | `full`   | + 34 GB OCT archive, central B-scans embedded with a CNN/ViT/RETFound | 34 GB    | download + 10–60 min |
 
+### DINOv3 results (run locally on an Apple M4 MacBook)
+
+**→ Full write-up with all figures: [dinov3/README.md](dinov3/README.md)**
+
+- **Frozen DINOv3 understands OCT far better than ImageNet ResNet-50:** 15 expert-labelled biomarkers detected on held-out patients with macro AUROC **0.761 vs 0.662** (linear probe, 5-fold CV by patient, 9,408 B-scans); better on 13 of 15 biomarkers, e.g. intraretinal fluid 0.92 vs 0.84, subretinal fluid 0.93 vs 0.84. LoRA fine-tuning of 0.3 M parameters (110 min on the M4) lifts it to **0.833**, better than ResNet-50 on all 15.
+- **No OCT training needed for anatomy:** DINOv3 patch features already separate the retinal layers and oedema.
+- **Progression is a different story:** once each trial gets its own average slope, no baseline feature set (DINOv3, ResNet-50 or the expert labels) explains how fast vision changes in these 96 treated eyes.
+
+![Frozen DINOv3 patch features follow the retinal layers](dinov3/figures/patch_pca.png)
+![Biomarker detection on held-out patients: DINOv3 vs ResNet-50](dinov3/figures/biomarker_auroc.png)
+
 ---
 
 ## 1. The dataset: OLIVES
@@ -101,7 +112,7 @@ From the full-mode run (ResNet-50 embeddings, 3 central B-scans per visit, 5 PCs
 
 1. **Vision improves slowly on average:** +0.16 ETDRS letters per visit (95% CI 0.09 to 0.23; p < 0.001), about +2.6 letters over 16 visits.
 2. **Eyes differ a lot:** the SD of eye-specific slopes is 0.28 letters per visit, almost twice the average. TREX-DME eyes mostly improve (median final ΔBCVA +10); PRIME eyes, which start near normal, change little (+1).
-3. **Generic image features add little:** adding the image PCs does not improve the model (likelihood-ratio test p = 0.84) and lowers held-out prediction error only from 7.11 to 6.77 letters.
+3. **Generic image features add little:** adding the image PCs does not improve the model (likelihood-ratio test p = 0.84) and lowers held-out prediction error only from 7.11 to 6.77 letters. *Update: in a fresh environment (statsmodels 0.15) the M1 fit reaches a better optimum (AIC 8,490) and the LR test gives p = 0.0005, but p = 0.20 once both models get a trial × time slope; the conclusion stands for that reason. See [dinov3/README.md §4](dinov3/README.md#4-robustness-image-signal-or-trial-signal).*
 4. **Expert biomarker labels do help:** replacing the image features with the 16 biomarkers + CST gives a significant improvement (p = 0.010).
 5. **Baseline strata are not reliable:** k-means finds 4 groups whose later slopes look different, but they are unstable and largely re-discover the two trials.
 
@@ -294,9 +305,9 @@ python run_pipeline.py --mode labels --bayes          # adds the PyMC model
 
 ### DINOv3: frozen features and fine-tuning
 
-[DINOv3](https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m) (Meta AI, August 2025) runs **on top of** the main pipeline; every run writes to its own folder under `results/dinov3/`, so the ResNet-50 results stay untouched.
+[DINOv3](https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m) (Meta AI, August 2025) runs **on top of** the main pipeline in its own folder, [`dinov3/`](dinov3/README.md): results in `dinov3/results/<run>/`, caches in `dinov3/cache/`, features in `dinov3/features/`; the raw data in `data/` is shared and the ResNet-50 results stay untouched. `./dinov3/run_all.sh` reproduces every run in the DINOv3 write-up.
 
-1. Once: `./scripts/setup_mac.sh --images`; accept the DINOv3 licence on the Hugging Face model page of each size you use; `huggingface-cli login`.
+1. Once: `./scripts/setup_mac.sh --images`. Optional: accept the DINOv3 licence on Hugging Face and `huggingface-cli login`; without a login the code loads timm's ungated copy of the same weights.
 2. Main pipeline done once: `./scripts/run_mac.sh full`.
 3. Run:
 
@@ -309,12 +320,12 @@ python run_finetune.py finetune --strategy linear_probe   # minutes; or frozen |
 
 or step by step with explanations in `notebooks/dinov3_finetuning.ipynb`.
 
-- **Frozen:** DINOv3 embeds the 4,782 central B-scans; the full analysis runs in `results/dinov3/<model>_frozen/`.
+- **Frozen:** DINOv3 embeds the 4,782 central B-scans; the full analysis runs in `dinov3/results/<model>_frozen/`.
 - **Fine-tuned:** the network learns the **16 expert biomarkers** on 9,408 labelled B-scans (not the 96 progression slopes, which are far too few). Strategies: `linear_probe`, `last_blocks`, `lora` (default), `full`.
-- **No leakage:** 5-fold cross-validation **by patient**, balanced by trial; early stopping on training patients only; every eye's features come from the fold model that never saw that patient (out-of-fold). The mixed models, strata and report then run unchanged in `results/dinov3/<model>_<strategy>/`.
-- **Compare:** `results/dinov3/comparison.csv` puts the ResNet-50 run and every DINOv3 run side by side (trial probe, LR test, held-out MAE, strata stability, biomarker AUROC).
+- **No leakage:** 5-fold cross-validation **by patient**, balanced by trial; early stopping on training patients only; every eye's features come from the fold model that never saw that patient (out-of-fold). The mixed models, strata and report then run unchanged in `dinov3/results/<model>_<strategy>/` (and `…_probs/` for the 16 predicted biomarker probabilities).
+- **Compare:** `dinov3/results/comparison.csv` puts the ResNet-50 run and every DINOv3 run side by side (trial probe, LR test, held-out MAE, strata stability, biomarker AUROC).
 
-Rough times on an M2 Max (estimates): frozen ViT-B a few minutes; LoRA ViT-B 15 epochs × 5 folds about 3–5 h; ViT-L LoRA about 10–15 h (about 1–2 h on one cloud A100/H100 with `--device cuda`).
+Measured on an Apple M4 (16 GB): frozen embeddings + full analysis ViT-S 1 min, ViT-B 2 min, ViT-L 6 min; linear probes 2–11 min; LoRA ViT-S 5 folds × ≤10 epochs about 2 h (bf16 on MPS, ~2.3 min per epoch).
 
 ## 7. Project layout
 
@@ -322,6 +333,7 @@ Rough times on an M2 Max (estimates): frozen ViT-B a few minutes; LoRA ViT-B 15 
 olives-retina-progression/
 ├── run_pipeline.py            one entry point (modes, steps, inspect)
 ├── run_finetune.py            DINOv3 frozen / fine-tuning / comparison (scripts/run_dinov3.sh wraps it)
+├── dinov3/                    DINOv3 study: README with results, figures/, run_all.sh, robustness.py, make_figures.py
 ├── config.yaml                all settings
 ├── src/retprog/               package: utils, columns, features, synthetic, finetune (DINOv3), steps/s01…s08
 ├── scripts/                   setup + run for macOS, Linux, Windows (.sh / .ps1 / .bat)
@@ -339,7 +351,7 @@ olives-retina-progression/
 
 - OLIVES is small (≈96 eyes), treated DR/DME patients from two trials: slopes reflect treatment, not natural history, and the disease is not GA or Stargardt. The **pipeline** transfers; the **estimates** do not.
 - Random effects are per eye; a patient-level effect (eye nested in patient) is the natural next step.
-- ImageNet backbones are not retina-specific; DINOv3 (fine-tuned on the expert biomarkers) or RETFound features are the next step, and the DINOv3 pipeline is included but its results are not part of the summary above until it is run.
+- ImageNet backbones are not retina-specific. DINOv3 detects the expert biomarkers much better ([dinov3/README.md](dinov3/README.md)) but, like every feature set here, does not explain progression beyond the trial; RETFound is the next backbone to compare.
 - Embedding-based strata must be checked against site/device effects before clinical interpretation.
 
 ## 9. Data & citation

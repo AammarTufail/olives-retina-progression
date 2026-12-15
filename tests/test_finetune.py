@@ -83,3 +83,27 @@ def test_downstream_with_another_features_file_and_compare(ctx):
     table = ft.compare(ctx)
     assert "test_frozen" in set(table["run"])
     assert (ctx.results / "dinov3" / "comparison.csv").exists()
+
+
+def test_rebase_image_paths_from_another_machine(ctx):
+    target = ctx.interim / "images" / "TREX DME" / "a.tif"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"x")
+    files = pd.Series(["/Users/someone/else/project/data/interim/images/TREX DME/a.tif",   # moved: re-rooted
+                       "/Users/someone/else/project/data/interim/images/missing.tif",     # not here: unchanged
+                       str(target)])                                                       # already fine
+    out = ft.rebase_image_paths(ctx, files)
+    assert out[0] == str(target) and out[1] == files[1] and out[2] == str(target)
+
+
+def test_run_name_marks_probability_features():
+    cfg = load_config()
+    s = ft.FTSettings.from_config(cfg, model="dinov3_vits16", strategy="linear_probe", feature_kind="probs")
+    assert ft.run_name(s) == "dinov3_vits16_linear_probe_probs"
+    assert s04_embeddings.DINOV3_TIMM[s04_embeddings.dinov3_repo("dinov3_vitb16")] == "vit_base_patch16_dinov3.lvd1689m"
+
+
+def test_demo_mode_keeps_dinov3_outputs_in_demo_folders(ctx):
+    assert ft.dinov3_root(ctx) == ctx.results / "dinov3"
+    assert ft.cache_dir(ctx) == ctx.interim
+    assert ft.features_path(ctx, "x.npz") == "x.npz"

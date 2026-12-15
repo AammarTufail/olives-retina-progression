@@ -14,4 +14,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=conda_common.sh
 source scripts/conda_common.sh
+# Apple Silicon: always build a native arm64 env (an x86_64 env runs under Rosetta and has no MPS GPU),
+# even if a global .condarc sets `subdir: osx-64`.
+if [ "$(uname -m)" = arm64 ] && [ -z "${CONDA_SUBDIR:-}" ]; then
+  export CONDA_SUBDIR=osx-arm64
+  say "Apple Silicon: building a native osx-arm64 environment"
+fi
 conda_setup mac "$@"

@@ -2,10 +2,10 @@
 # DINOv3 end to end (macOS or Linux), on top of the main ResNet-50 pipeline:
 #   1. checks the conda env (PyTorch, transformers, peft) and the Hugging Face login (DINOv3 is gated)
 #   2. runs the main pipeline first if it has not run yet (labels, central B-scans, ResNet-50 results)
-#   3. frozen DINOv3 features   -> full analysis in results/dinov3/<model>_frozen/
+#   3. frozen DINOv3 features   -> full analysis in dinov3/results/<model>_frozen/
 #   4. fine-tuning on the 16 expert biomarker labels, 5-fold by patient, out-of-fold features
-#                               -> full analysis in results/dinov3/<model>_<strategy>/
-#   5. comparison table          -> results/dinov3/comparison.csv
+#                               -> full analysis in dinov3/results/<model>_<strategy>/
+#   5. comparison table          -> dinov3/results/comparison.csv
 #
 #   ./scripts/run_dinov3.sh                                   # defaults from config.yaml (finetune: block)
 #   ./scripts/run_dinov3.sh --quick                           # 2 folds, 1 epoch: check everything works (~10-20 min)
@@ -57,4 +57,4 @@ fi
 
 say "DINOv3: $cmd $*"
 "$py" run_finetune.py "$cmd" "$@"
-say "Done. Open results/dinov3/<run>/report.html for each run; comparison in results/dinov3/comparison.csv"
+say "Done. Open dinov3/results/<run>/report.html for each run; comparison in dinov3/results/comparison.csv"

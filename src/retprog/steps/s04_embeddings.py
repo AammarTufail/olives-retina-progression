@@ -30,6 +30,16 @@ DINOV3_MODELS = {  # short name -> Hugging Face repo (all pretrained on LVD-1689
     "dinov3_vith16plus": "facebook/dinov3-vith16plus-pretrain-lvd1689m",  # 840M
     "dinov3_vit7b16": "facebook/dinov3-vit7b16-pretrain-lvd1689m",        # 6.7B (inference only on a laptop)
 }
+# The same DINOv3 LVD-1689M weights, republished by timm on Hugging Face without the manual access gate.
+# Used automatically when the official (gated) repo cannot be loaded, e.g. no `huggingface-cli login`.
+DINOV3_TIMM = {
+    "facebook/dinov3-vits16-pretrain-lvd1689m": "vit_small_patch16_dinov3.lvd1689m",
+    "facebook/dinov3-vits16plus-pretrain-lvd1689m": "vit_small_plus_patch16_dinov3.lvd1689m",
+    "facebook/dinov3-vitb16-pretrain-lvd1689m": "vit_base_patch16_dinov3.lvd1689m",
+    "facebook/dinov3-vitl16-pretrain-lvd1689m": "vit_large_patch16_dinov3.lvd1689m",
+    "facebook/dinov3-vith16plus-pretrain-lvd1689m": "vit_huge_plus_patch16_dinov3.lvd1689m",
+    "facebook/dinov3-vit7b16-pretrain-lvd1689m": "vit_7b_patch16_dinov3.lvd1689m",
+}
 IMAGENET_MEAN, IMAGENET_STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 
@@ -62,11 +72,25 @@ def load_oct(path, image_size: int) -> np.ndarray:
 
 
 def load_hf_dinov3(repo: str):
-    """A DINOv3 model from Hugging Face (or a local folder), wrapped to return one pooled vector per image."""
+    """A DINOv3 model, wrapped to return one pooled vector per image (CLS token after the final norm).
+
+    Tries the official transformers checkpoint first (gated: needs an accepted licence + login); if that
+    fails and timm hosts the same weights, loads timm's ungated copy instead. Set the environment variable
+    DINOV3_SOURCE=timm to skip the official attempt, or DINOV3_SOURCE=hf to forbid the fallback.
+    """
+    import os
+
+    source = os.environ.get("DINOV3_SOURCE", "auto").lower()
+    if source == "timm" and repo in DINOV3_TIMM:
+        return load_timm_dinov3(DINOV3_TIMM[repo])
     transformers = require("transformers", "requirements-images.txt")
     try:
         model = transformers.AutoModel.from_pretrained(repo)
     except OSError as exc:
+        if repo in DINOV3_TIMM and source != "hf":
+            log.warning("Official DINOv3 repo %s not accessible (%s); using timm's copy of the same weights: %s",
+                        repo, str(exc).splitlines()[0][:120], DINOV3_TIMM[repo])
+            return load_timm_dinov3(DINOV3_TIMM[repo])
         raise SystemExit(
             f"Could not load DINOv3 '{repo}' ({str(exc).splitlines()[0]}).\n"
             f"1) Open https://huggingface.co/{repo} and accept the DINOv3 licence\n"
@@ -97,6 +121,28 @@ def _pooled_hf_class():
 
 def PooledHF(model):  # noqa: N802 - factory so torch is only imported when needed
     return _pooled_hf_class()(model)
+
+
+def load_timm_dinov3(timm_name: str):
+    """DINOv3 from timm (ungated mirror of Meta's weights), same interface as PooledHF: .model, .dim, CLS output."""
+    timm = require("timm", "requirements-images.txt")
+    torch = require("torch", "requirements-images.txt")
+    try:
+        model = timm.create_model(timm_name, pretrained=True, num_classes=0, dynamic_img_size=True)
+    except Exception as exc:
+        raise SystemExit(f"Could not load timm DINOv3 '{timm_name}' ({exc}). DINOv3 in timm needs timm >= 1.0.20.") from exc
+
+    class _PooledTimm(torch.nn.Module):
+        def __init__(self, m):
+            super().__init__()
+            self.model = m
+            self.dim = m.num_features
+
+        def forward(self, x):
+            return self.model.forward_features(x)[:, 0]  # CLS token after the final norm (= HF pooler_output)
+
+    log.info("Loaded DINOv3 from timm: %s (%d-d)", timm_name, model.num_features)
+    return _PooledTimm(model)
 
 
 def pick_device(pref: str = "auto"):

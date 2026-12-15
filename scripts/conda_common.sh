@@ -119,6 +119,8 @@ conda_setup() {
   prefix="$(env_prefix "$conda" "$name")"
   [ -n "$prefix" ] || die "Environment '$name' was not created."
   py="$prefix/bin/python"
+  # keep later installs into this env on the same platform (e.g. osx-arm64 despite a global osx-64 .condarc)
+  [ -n "${CONDA_SUBDIR:-}" ] && "$conda" config --file "$prefix/.condarc" --set subdir "$CONDA_SUBDIR" >/dev/null 2>&1 || true
 
   if [ "$images" = 1 ]; then
     if [ "$pip_torch" = 1 ]; then
